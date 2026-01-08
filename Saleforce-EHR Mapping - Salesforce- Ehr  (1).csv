@@ -1,0 +1,89 @@
+Salesforce Object,Salesforce Field,SF Field Type,Comments,EHR Object,EHR Field,EHR Field Type,Comment
+Account(Patient),Id,Id (18), ID,patient,sf_account_id,New Column, EHR to add this column to prevent duplicates.
+Account(Patient),EHR_User_UUID__c,Text (Ext ID),Store unique User ID from EHR,user,id,uuid,Key for User/Auth table.
+Account(Patient),EHR_Patient_UUID__c,Text (Ext ID),Store unique Patient ID from EHR,patient,id,uuid,Key for Clinical table.
+Account(Patient),FirstName,Text,Standard Field,user,firstName,varchar,
+Account(Patient),LastName,Text,Standard Field,user,lastName,varchar,
+Account(Patient),PersonEmail,Email,Unique identifier,user,email,varchar,Critical for duplicate checks.
+Account(Patient),PersonMobilePhone,Phone,Standard Field,user,phoneNumber,varchar,
+Account(Patient),PersonBirthdate,Date,Standard Field,patient,dateOfBirth,date,Matches EHR data type.
+Account(Patient),Baby_Due_Date__c,Date,Custom Field,patient,dueDate,bigint,Logic: EHR sends BigInt. Salesforce will convert to Date.
+Account(Patient),Pregnancy_Stage__c,Picklist,Custom Field,patient,pregnancyStage,varchar,"Map Picklist (e.g., ""Trimester 1"") to String."
+Account(Patient),Gender__c,Picklist,Custom Field,patient,gender,enum,Map Picklist to EHR Enum values.
+Account(Patient),Verification_Status__c,Picklist,Custom Field,patient,isVerifiedProfile,boolean,"Logic: ""Verified"" = true, others = false."
+Account(Patient),BillingStreet,Address,Standard Field,address,address,varchar,Linked via patient.addressId.
+Account(Patient),BillingCity,Address,Standard Field,address,city,varchar,
+Account(Patient),BillingPostalCode,Address,Standard Field,address,zip_code,varchar,
+Account(Patient),AccountSource,Picklist,Standard Field,patient,referral_source,New Column - Varchar,"EHR needs this column for ""Referred By"" logic."
+Account(Patient),Primary_Clinic__c,Text,Custom Field,patient,primary_clinic,New Column - Varchar,"EHR needs this column for ""Main Clinic""."
+Account(Patient),Insurance_Category__c,Picklist,Custom Field,tag,name,varchar,Requires creating/linking a record in tag table.
+MemberPlan,EHR_Policy_UUID__c,Text (Ext ID),Custom Field to store EHR unique ID.,patient_insurances,id,uuid,Key for updates.
+MemberPlan,MemberId,Lookup (Account),Standard Field. Links to Patient.,patient_insurances,patientId,uuid,Links policy to the patient.
+MemberPlan,MemberNumber,Text,Standard Field,patient_insurances,insuranceId,varchar,Stores the Member ID on the card.
+MemberPlan,Payer_Name__c,Text,Custom Field,patient_insurances,insurance_company,varchar,
+MemberPlan,EffectiveFrom,Date,Standard Field,patient_insurances,startDate,bigint, EHR uses BigInt. Convert Date ↔ Epoch.
+MemberPlan,EffectiveTo,Date,Standard Field,patient_insurances,endDate,bigint,Convert Date ↔ Epoch.
+MemberPlan,Card_Front_URL__c,URL,Custom Field,patient_insurances,insuranceFront,varchar,Stores the public link to the image.
+MemberPlan,Card_Back_URL__c,URL,Custom Field,patient_insurances,insuranceBack,varchar,Stores the public link to the image.
+MemberPlan,VerificationStatus,Picklist,Standard Field,patient_insurances,status,Varchar (New Column)," lacks a status column. Current schema only has isInsuranceVerified on the Patient table, which doesn't work for multiple policies."
+CarePlanTemplate,Id,Id (18),SF ID,packages,sf_template_id,New Column,Add column to map back to SF.
+CarePlanTemplate,External_ID__c,Text (Ext ID),Custom Field,packages,id,uuid,Unique ID of the package in EHR.
+CarePlanTemplate,Name,Text,Standard Field,packages,packageName,varchar,"e.g. ""12-Session Doula Package""."
+CarePlanTemplate,Description,Text Area,Standard Field,packages,description,text,
+CarePlan,Id,Id (18),SF ID,patient_package,sf_careplan_id,New Column,Add column to map back to SF.
+CarePlan,EHR_Package_UUID__c,Text (Ext ID),Custom Field,patient_package,id,uuid,Key for updates.
+CarePlan,Name,Text,Standard Field,--,--,--,
+CarePlan,ParticipantId,Lookup (Account),Standard Field,patient_package,patientId,uuid,Links to the Patient.
+CarePlan,CarePlanTemplateId,Lookup (Template),Standard Field,patient_package,packageId,uuid,Links to the Product definition.
+CarePlan,Status,Picklist,Standard Field,patient_package,status,varchar,"Map ""Active"", ""Completed"", ""Cancelled""."
+CarePlan,StartDate,DateTime,Standard Field,patient_package,created_at,timestamp,System timestamp of creation.
+CarePlanDetail,Id,Id (18),Standard ID,appointment,sf_activity_id,New Column,Add column to map back to SF.
+CarePlanDetail,External_ID__c,Text (Ext ID),Custom Field,patient_package_session,id,uuid,Unique ID of the session allowance.
+CarePlanDetail,Name,Text,Standard Field,sessions,sessionName,varchar,"e.g. ""Prenatal Visit 1""."
+CarePlanDetail,CarePlanId,Lookup,Standard Field,,,,Will Create in Salesforce
+CarePlanDetail,Status__c,Picklist,Standard Field,appointment,status,enum,"Map ""Scheduled"", ""Completed""."
+CarePlanDetail,Session_date_time__c,DateTime,Standard Field,appointment,confirmedDateTime,bigint,Convert Epoch to DateTime.
+CarePlanDetail,Description__c,Text Area,Standard Field,appointment,notes,text,Clinical notes.
+HealthcareProvider,Id,Id (18),SF ID,provider,sf_provider_id,Text (New Column),ASK: Add this column to map back to SF.
+HealthcareProvider,EHR_Provider_UUID__c,Text (Ext ID),Custom Field,provider,id,uuid,Unique ID of the provider in EHR.
+HealthcareProvider,Name,Text,Standard Field,provider,email,varchar,"Use Email or derived Name (e.g. ""Doula - Sarah"")."
+HealthcareProvider,Status,Picklist,Standard Field,provider,isVerified,boolean,"Logic: true -> ""Active"", false -> ""Pending""."
+HealthcareProvider,EffectiveFrom,Date,Standard Field,provider,created_at,timestamp,
+HealthcareProvider,ProviderClass,Picklist,Standard Field,--,--,--,
+HealthcareProvider,Years_Experience__c,Number,Custom Field,provider,yearsOfExperience,integer,
+HealthcareProvider,Certification_ID__c,Text,Custom Field,provider,certificationId,varchar,
+HealthcareProvider,Birthdate__c,Date,Custom Field,provider,dateOfBirth,date,
+HealthcareProvider,Gender__c,Picklist,Custom Field,provider,gender,enum,
+HealthcareProvider,Ethnicity__c,Text,Custom Field,provider,ethnicity,varchar,
+Matching_Candidate__c,Id,Id (18),SF ID,patient_matched_provider,sf_match_id,Text (New Column),Add this column to map back to SF.
+Matching_Candidate__c,External_ID__c,Text (Ext ID),Custom Field,patient_matched_provider,id,uuid,Unique ID of the match record.
+Matching_Candidate__c,Patient__c,Lookup (Account),Standard Field,patient_matched_provider,patientId,uuid,Links to the Patient.
+Matching_Candidate__c,Provider__c,Lookup (HealthcareProvider),Custom Field,patient_matched_provider,providerId,uuid,Links to the HealthcareProvider record.
+Matching_Candidate__c,Batch_Number__c,Number,Custom Field,patient_matched_provider,requestMatchcount,integer,"1 = First Batch, 2 = Second Batch."
+Matching_Candidate__c,Client_Status__c,Picklist,Custom Field,patient_matched_provider,is_accepted,boolean,"Logic: true -> ""Accepted"", false -> ""Rejected""."
+Matching_Candidate__c,Provider_Available__c,Checkbox,Custom Field,patient_matched_provider,is_provider_available,boolean,Did the Doula say yes?
+Matching_Candidate__c,Expiry_Time__c,DateTime,Custom Field,patient_matched_provider,expiredTime,bigint,Logic: Convert Epoch to DateTime.
+Doula_Rating__c,Id,Id (18),SF ID,ratings,sf_rating_id,Text (New Column),Create table & column for SF ID.
+Doula_Rating__c,External_ID__c,Text (Ext ID),Custom Field,ratings,id,uuid,Unique ID for the rating.
+Doula_Rating__c,Provider__c,Master-Detail,Custom Field,ratings,providerId,uuid, Link to Provider table.
+Doula_Rating__c,Patient__c,Lookup,Custom Field,ratings,patientId,uuid, Link to Patient table.
+Doula_Rating__c,Score__c,Number (1-5),Custom Field,ratings,ratingValue,integer,Star rating 1-5.
+Doula_Rating__c,Comments__c,Text Area,Custom Field,ratings,reviewText,text, Patient comments.
+Doula_Rating__c,Service_Date__c,Date,Custom Field,ratings,createdAt,timestamp,Date of review.
+Assessment,Id,Id (18),SF Standard ID,forms,sf_assessment_id,Text (New),ASK: Add column to map back to SF.
+Assessment,External_ID__c,Text (Ext ID),Custom Field,forms,id,uuid,Unique ID of the form submission.
+Assessment,Name,Text,Standard Field,forms,title,varchar,"e.g., ""Prenatal Intake"", ""PHQ-9""."
+Assessment,AccountId,Lookup (Account),Standard Field,forms,patientId,uuid,Links to the Patient.
+Assessment,AssessmentStatus,Picklist,Standard Field,forms,status,varchar,"Map ""Completed"", ""In Progress""."
+Assessment,EffectiveDateTime,DateTime,Standard Field,forms,submittedAt,bigint,Logic: Convert Epoch to DateTime.
+Assessment,AssessmentRating,Text,Standard Field,forms,totalScore,integer,"e.g., ""15"" (High Risk) for PHQ-9."
+AssessmentQuestion,Id,Id (18),SF Standard ID,questions,sf_question_id,Text (New),ASK: Add column to map back to SF.
+AssessmentQuestion,External_ID__c,Text (Ext ID),Custom Field,questions,id,uuid,Unique ID of the question.
+AssessmentQuestion,QuestionText,Text,Standard Field,questions,text,text,The actual question string.
+AssessmentQuestion,DataType,Picklist,Standard Field,questions,type,varchar,"e.g., ""Text"", ""Number"", ""Radio""."
+AssessmentQuestionResponse,Id,Id (18),SF Standard ID,responses,sf_response_id,Text (New),ASK: Add column to map back to SF.
+AssessmentQuestionResponse,External_ID__c,Text (Ext ID),Custom Field,responses,id,uuid,Unique ID of the answer record.
+AssessmentQuestionResponse,AssessmentId,Lookup,Standard Field,responses,formId,uuid,Links to parent Assessment.
+AssessmentQuestionResponse,AssessmentQuestionId,Lookup,Standard Field,responses,questionId,uuid,Links to the Question definition.
+AssessmentQuestionResponse,ResponseText,Text,Standard Field,responses,value,text,"The text answer (e.g. ""Every day"")."
+AssessmentQuestionResponse,ResponseValueNumber,Number,Standard Field,responses,score,integer,"The score value (e.g., 3)."

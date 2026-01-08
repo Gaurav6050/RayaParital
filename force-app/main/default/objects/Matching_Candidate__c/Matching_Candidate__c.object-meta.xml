@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+    <deploymentStatus>Deployed</deploymentStatus>
+    <description>Stores potential provider matches for a patient.</description>
+    <label>Matching Candidate</label>
+    <pluralLabel>Matching Candidates</pluralLabel>
+    <nameField>
+        <displayFormat>MC-{0000}</displayFormat>
+        <label>Match ID</label>
+        <type>AutoNumber</type>
+    </nameField>
+    <sharingModel>ReadWrite</sharingModel>
+</CustomObject>
