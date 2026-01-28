@@ -1,0 +1,52 @@
+Column,Excel_Question,Salesforce_Field,Data_Type,Object,Notes
+0,FF,CreatedDate,DateTime,HealthcareProvider,System field - form submission time
+1,Full Name,FirstName / LastName (Contact),Text,Contact,
+2,Please list your National Provider Identifier (NPI) for yourself below.,Primary_NPI__c + Additional_NPIs__c + NPI_Type__c,Text(10) + Long Text Area + Picklist,HealthcareProvider,Split into 3 fields for hybrid model
+3,Email,Email (Contact),Email,Contact,
+4,Phone Number,Phone (Contact),Phone,Contact,
+5,Cities/Counties served,Counties_Served__c,Multi-Select Picklist,HealthcareProvider,
+6,What doula certification(s) do you hold? (Include certification bodies + year you received training),Certifications_List__c,Long Text Area,HealthcareProvider,
+7,Please upload copies of your certification(s),Doula_Certifications_File__c,URL,HealthcareProvider,Google Drive link to certification files
+8,"Are you in-network with any health plans and/or organizations? If so, please list below",In_Network_Plans__c,Long Text Area,HealthcareProvider,
+9,Are you CPR certified from from the American Red Cross (ARC) or American Heart Association (AHA)?,CPR_Certified__c,URL,HealthcareProvider,Changed from Checkbox to URL - stores file link
+10,Please upload a copy of your CPR certification,CPR_Certified__c,URL,HealthcareProvider,Same as CPR certified field
+11,Do you have HIPAA training certification? ,HIPAA_Certified__c,URL,HealthcareProvider,Changed from Checkbox to URL - stores file link
+12,Please upload a copy of your HIPPA certification (if applicable),NOT MAPPED,---,---,Check if needed
+13,What are your specialties? Please list all of them.,Specialties__c,Multi-Select Picklist,HealthcareProvider,
+14,"Do you have additional certifications? (e.g., lactation support, childbirth education)",Additional_Certs__c,Long Text Area,HealthcareProvider,
+15,"If yes to the above question, please upload any additional copies of certifications",Doula_Certifications_File__c,URL,HealthcareProvider,Combined with main certifications file
+16,How many families have you supported?,Families_Supported__c,Text(50),HealthcareProvider,"Changed to Text to support ""100+"", ranges"
+17,What is your hourly rate/cost expectation?,Hourly_Rate__c,Text(100),HealthcareProvider,"Changed to Text to support ranges like ""$55-70"""
+18,"What is your experience with specific populations or needs? (e.g., Plus-Size, LGBTQ+, IVF, high-risk pregnancies, VBAC, first-time parents, etc)",Population_Experience__c,Long Text Area,HealthcareProvider,
+19,"What is your philosophy or approach to prenatal, birth and postpartum support?",Philosophy__c,Long Text Area,HealthcareProvider,
+20,What months are you available to take on patients?,Availability_Months__c,Multi-Select Picklist,HealthcareProvider,
+21,"If you have an Employer Identification Number (EIN), or FEIN, for your practice, please list it below.",EIN_FEIN__c,Text(20),HealthcareProvider,
+22,"If you have any kind of insurance associated with your practice, please upload them below.",Insurance_File__c,URL,HealthcareProvider,NOT YET CREATED - needs to be added
+23,Were you referred by anyone?,Referred_By__c,Text(255),HealthcareProvider,
+24,"What languages, besides English, do you speak (if any?)",Languages_Spoken__c,Multi-Select Picklist,HealthcareProvider,
+25,How do you prefer to engage with your patients? (Check all that apply),Engagement_Preference__c,Multi-Select Picklist,HealthcareProvider,
+26,What type of Doula Care do you offer? (Check all that apply),Doula_Care_Type__c,Multi-Select Picklist,HealthcareProvider,
+27,Will you support patients IN-PERSON during labor + delivery?,In_Person_Labor_Support__c,Checkbox,HealthcareProvider,
+28,"If you are not Medi-Cal Approved, would you like Raya Health to assist you in getting Medi-Cal Approved? ",Needs_Medi_Cal_Assistance__c,Checkbox,HealthcareProvider,
+29,What are your preferred pronouns? ,Referred_By__c,Text(255),HealthcareProvider,
+30,Website or Instagram Profile,Website_Social__c,URL,HealthcareProvider,
+31,How many years of experience do you have?,Years_of_Experience__c,Text(50),HealthcareProvider,"Changed to Text to support ranges like ""3-5"""
+32,"Are you comfortable encouraging vaccinations for both mom, child, and family members?",Vaccination_Comfort__c,Checkbox,HealthcareProvider,
+33,What is your ethnicity?,Ethnicity__c,Picklist,Contact,
+34,Date of Birth,Birthdate,Date,Contact,
+35,"If you are Medi-Cal Approved, please upload your Medi-Cal/DHCS approval letter.",MediCal_Approval_Letter__c,URL,HealthcareProvider,NOT YET CREATED - needs to be added
+36,Please upload a headshot for us to use on your profile page.,Headshot_URL__c,URL,HealthcareProvider,
+37,Please write your bio down below.,Bio__c,Long Text Area,HealthcareProvider,
+38,Column 38,NOT MAPPED,---,---,Check if needed
+39,"Please write down any questions, comments, or concerns you may have, and we will get back to you as soon as possible!",Provider_Comments__c,Long Text Area,HealthcareProvider,
+40,Column 28,NOT MAPPED,---,---,Check if needed
+41,Column 1,NOT MAPPED,---,---,Check if needed
+42,Added to Raya Platform,Added_to_Raya__c,Checkbox,HealthcareProvider,
+43,Added to Medical,Added_to_Medical__c,Checkbox,HealthcareProvider,
+44,Added to Wingspan HR,Added_to_Wingspan__c,Checkbox,HealthcareProvider,
+45,Added to Counties,Counties_Served__c,Multi-Select Picklist,HealthcareProvider,
+46,Final Review Practice Better,Practice_Better_Review__c,Checkbox,HealthcareProvider,
+47,Bio Page on Website,Website_Social__c,URL,HealthcareProvider,
+48,Bio Website Page Link,Website_Social__c,URL,HealthcareProvider,
+49,Need Bio Website? ,Website_Social__c,URL,HealthcareProvider,
+50,Alternate Email Address,Alternate_Email__c,Email,Contact,

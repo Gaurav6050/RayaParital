@@ -1,0 +1,53 @@
+Index | Column Name
+--------------------------------------------------
+  0 | FF
+  1 | Full Name
+  2 | Please list your National Provider Identifier (NPI
+  3 | Email
+  4 | Phone Number
+  5 | Cities/Counties served
+  6 | What doula certification(s) do you hold? (Include 
+  7 | Please upload copies of your certification(s)
+  8 | Are you in-network with any health plans and/or or
+  9 | Are you CPR certified from from the American Red C
+ 10 | Please upload a copy of your CPR certification
+ 11 | Do you have HIPAA training certification? 
+ 12 | Please upload a copy of your HIPPA certification (
+ 13 | What are your specialties? Please list all of them
+ 14 | Do you have additional certifications? (e.g., lact
+ 15 | If yes to the above question, please upload any ad
+ 16 | How many families have you supported?
+ 17 | What is your hourly rate/cost expectation?
+ 18 | What is your experience with specific populations 
+ 19 | What is your philosophy or approach to prenatal, b
+ 20 | What months are you available to take on patients?
+ 21 | If you have an Employer Identification Number (EIN
+ 22 | If you have any kind of insurance associated with 
+ 23 | Were you referred by anyone?
+ 24 | What languages, besides English, do you speak (if 
+ 25 | How do you prefer to engage with your patients? (C
+ 26 | What type of Doula Care do you offer? (Check all t
+ 27 | Will you support patients IN-PERSON during labor +
+ 28 | If you are not Medi-Cal Approved, would you like R
+ 29 | What are your preferred pronouns? 
+ 30 | Website or Instagram Profile
+ 31 | How many years of experience do you have?
+ 32 | Are you comfortable encouraging vaccinations for b
+ 33 | What is your ethnicity?
+ 34 | Date of Birth
+ 35 | If you are Medi-Cal Approved, please upload your M
+ 36 | Please upload a headshot for us to use on your pro
+ 37 | Please write your bio down below.
+ 38 | Column 38
+ 39 | Please write down any questions, comments, or conc
+ 40 | Column 28
+ 41 | Column 1
+ 42 | Added to Raya Platform
+ 43 | Added to Medical
+ 44 | Added to Wingspan HR
+ 45 | Added to Counties
+ 46 | Final Review Practice Better
+ 47 | Bio Page on Website
+ 48 | Bio Website Page Link
+ 49 | Need Bio Website? 
+ 50 | Alternate Email Address

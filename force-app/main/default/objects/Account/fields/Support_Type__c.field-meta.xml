@@ -9,19 +9,24 @@
         <valueSetDefinition>
             <sorted>false</sorted>
             <value>
-                <fullName>Birth</fullName>
+                <fullName>Birth Support</fullName>
                 <default>false</default>
-                <label>Birth</label>
+                <label>Birth Support</label>
             </value>
             <value>
-                <fullName>Loss</fullName>
+                <fullName>Postpartum Support</fullName>
                 <default>false</default>
-                <label>Loss</label>
+                <label>Postpartum Support</label>
             </value>
             <value>
-                <fullName>Abortion</fullName>
+                <fullName>Pregnancy Loss</fullName>
                 <default>false</default>
-                <label>Abortion</label>
+                <label>Pregnancy Loss</label>
+            </value>
+            <value>
+                <fullName>Abortion Support</fullName>
+                <default>false</default>
+                <label>Abortion Support</label>
             </value>
         </valueSetDefinition>
     </valueSet>

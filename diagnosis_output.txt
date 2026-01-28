@@ -1,0 +1,54 @@
+Index | Header                                             | Value
+----------------------------------------------------------------------------------------------------
+0     | FF                                                 | 2025-02-17 14:09:32.594000
+1     | Full Name                                          | Kaelyn Crenshaw
+2     | Please list your National Provider Identifier (NPI | 1932532983
+3     | Email                                              | RelaxationSerene@gmail.com
+4     | Phone Number                                       | 9162260527
+5     | Cities/Counties served                             | Alameda County, El Dorado County, Fresno County, Placer County, Sacramento County, San Francisco Cou...
+6     | What doula certification(s) do you hold? (Include  | Full spectrum doula, fertility doula and postpartum doula certifications
+7     | Please upload copies of your certification(s)      | https://drive.google.com/open?id%3D1bl3jNh7zYh3xY4-zL9v8nF_o3dGnizPZ&sa=D&source=editors&ust=1765779...
+8     | Are you in-network with any health plans and/or or | nan
+9     | Are you CPR certified from from the American Red C | Yes
+10    | Please upload a copy of your CPR certification     | https://drive.google.com/open?id=1YK5bww7HlP1o7xhgFj5MF_gScX52H5lM
+11    | Do you have HIPAA training certification?          | nan
+12    | Please upload a copy of your HIPPA certification ( | https://drive.google.com/open?id=112ISdddaEVhxsltHzT7Z3BBE6pjuxjrR
+13    | What are your specialties? Please list all of them | Massage, Doula and postpartum, lactation education 
+14    | Do you have additional certifications? (e.g., lact | 
+Massage certification, infant massage, fertility doula, labor and birth doula, postpartum doula, la...
+15    | If yes to the above question, please upload any ad | https://drive.google.com/open?id=19mfd_CdOT-csYd1eK8Brr5KqUJQ5yNJ5, https://drive.google.com/open?id...
+16    | How many families have you supported?              | Above 200
+17    | What is your hourly rate/cost expectation?         | nan
+18    | What is your experience with specific populations  | Everyone deserves support mo matter the situation. In my experience I have supported high risk deliv...
+19    | What is your philosophy or approach to prenatal, b | lat
+20    | What months are you available to take on patients? | 20 hours, 40 hours
+21    | If you have an Employer Identification Number (EIN | 833298180
+22    | If you have any kind of insurance associated with  | https://drive.google.com/open?id=1VsuW8jzgfAO88pfEWu5Cunj2YfYm4Twr, https://drive.google.com/open?id...
+23    | Were you referred by anyone?                       | nan
+24    | What languages, besides English, do you speak (if  | English. Little Spanish and ASL
+25    | How do you prefer to engage with your patients? (C | In-office, At their residence, Virtually, At the hospital
+26    | What type of Doula Care do you offer? (Check all t | In Person Labor / Birth, Virtual Labor / Birth, Postpartum, Prenatal/Antepartum, Miscarriage, Aborti...
+27    | Will you support patients IN-PERSON during labor + | Yes
+28    | If you are not Medi-Cal Approved, would you like R | Yes
+29    | What are your preferred pronouns?                  | she/her/hers
+30    | Website or Instagram Profile                       | @SereneRelaxation
+31    | How many years of experience do you have?          | 13 years
+32    | Are you comfortable encouraging vaccinations for b | It is all dependabt of thr parents viewpoint on vaccinations i can only offer education 
+33    | What is your ethnicity?                            | African American
+34    | Date of Birth                                      | nan
+35    | If you are Medi-Cal Approved, please upload your M | nan
+36    | Please upload a headshot for us to use on your pro | nan
+37    | Please write your bio down below.                  | nan
+38    | Column 38                                          | nan
+39    | Please write down any questions, comments, or conc | nan
+40    | Column 28                                          | nan
+41    | Column 1                                           | nan
+42    | Added to Raya Platform                             | 1.0
+43    | Added to Medical                                   | Added & Signed
+44    | Added to Wingspan HR                               | 1.0
+45    | Added to Counties                                  | 1.0
+46    | Final Review Practice Better                       | 1.0
+47    | Bio Page on Website                                | 1.0
+48    | Bio Website Page Link                              | www.findraya.com/team/kaelyn-crenshaw
+49    | Need Bio Website?                                  | 0.0
+50    | Alternate Email Address                            | nan

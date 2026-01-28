@@ -1,0 +1,379 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>59.0</apiVersion>
+    <description>Scheduled Flow that runs daily to create follow-up tasks for Leads with no activity in 7+ days. Optimized to avoid DML inside loop.</description>
+    <environments>Default</environments>
+    <interviewLabel>Stale Lead Task Creation {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Lead - Stale Lead Task Creation</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>OriginBuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+
+    <!-- Variables -->
+    <variables>
+        <name>varStaleDate</name>
+        <dataType>Date</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+    <variables>
+        <name>varTasksToCreate</name>
+        <dataType>SObject</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varNewTask</name>
+        <dataType>SObject</dataType>
+        <isCollection>false</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+        <objectType>Task</objectType>
+    </variables>
+    <variables>
+        <name>varLeadIdsWithOpenTasks</name>
+        <dataType>String</dataType>
+        <isCollection>true</isCollection>
+        <isInput>false</isInput>
+        <isOutput>false</isOutput>
+    </variables>
+
+    <!-- Formula -->
+    <formulas>
+        <name>formulaStaleDate</name>
+        <dataType>Date</dataType>
+        <expression>{!$Flow.CurrentDate} - 7</expression>
+    </formulas>
+
+    <!-- Assignments -->
+    <assignments>
+        <name>Calculate_Stale_Date</name>
+        <label>Calculate Stale Date</label>
+        <locationX>176</locationX>
+        <locationY>134</locationY>
+        <assignmentItems>
+            <assignToReference>varStaleDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>formulaStaleDate</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Get_Stale_Leads</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Collect_Lead_Ids_With_Tasks</name>
+        <label>Collect Lead IDs with Open Tasks</label>
+        <locationX>352</locationX>
+        <locationY>458</locationY>
+        <assignmentItems>
+            <assignToReference>varLeadIdsWithOpenTasks</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>Loop_Open_Tasks.WhoId</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Open_Tasks</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Build_Task_Record</name>
+        <label>Build Task Record</label>
+        <locationX>352</locationX>
+        <locationY>782</locationY>
+        <assignmentItems>
+            <assignToReference>varNewTask.Subject</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Follow up - No activity in 7 days</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.ActivityDate</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.WhoId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Loop_Stale_Leads.Id</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.OwnerId</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <elementReference>Loop_Stale_Leads.OwnerId</elementReference>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.Priority</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.Status</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>Not Started</stringValue>
+            </value>
+        </assignmentItems>
+        <assignmentItems>
+            <assignToReference>varNewTask.Description</assignToReference>
+            <operator>Assign</operator>
+            <value>
+                <stringValue>This Lead has not been modified in the last 7 days. Please follow up and update the Lead record.</stringValue>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Add_Task_To_Collection</targetReference>
+        </connector>
+    </assignments>
+    <assignments>
+        <name>Add_Task_To_Collection</name>
+        <label>Add Task to Collection</label>
+        <locationX>352</locationX>
+        <locationY>890</locationY>
+        <assignmentItems>
+            <assignToReference>varTasksToCreate</assignToReference>
+            <operator>Add</operator>
+            <value>
+                <elementReference>varNewTask</elementReference>
+            </value>
+        </assignmentItems>
+        <connector>
+            <targetReference>Loop_Stale_Leads</targetReference>
+        </connector>
+    </assignments>
+
+    <!-- Decisions -->
+    <decisions>
+        <name>Check_Leads_Found</name>
+        <label>Any Stale Leads Found?</label>
+        <locationX>176</locationX>
+        <locationY>350</locationY>
+        <defaultConnectorLabel>No Stale Leads</defaultConnectorLabel>
+        <rules>
+            <name>Leads_Found</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>Get_Stale_Leads</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Get_Open_Tasks_For_Leads</targetReference>
+            </connector>
+            <label>Leads Found</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Lead_Has_Open_Task</name>
+        <label>Lead Already Has Open Task?</label>
+        <locationX>352</locationX>
+        <locationY>674</locationY>
+        <defaultConnector>
+            <targetReference>Build_Task_Record</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>No Open Task - Add to Collection</defaultConnectorLabel>
+        <rules>
+            <name>Has_Open_Task</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varLeadIdsWithOpenTasks</leftValueReference>
+                <operator>Contains</operator>
+                <rightValue>
+                    <elementReference>Loop_Stale_Leads.Id</elementReference>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Loop_Stale_Leads</targetReference>
+            </connector>
+            <label>Has Open Task - Skip</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Check_Tasks_To_Create</name>
+        <label>Any Tasks to Create?</label>
+        <locationX>176</locationX>
+        <locationY>998</locationY>
+        <defaultConnectorLabel>No Tasks to Create</defaultConnectorLabel>
+        <rules>
+            <name>Has_Tasks</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>varTasksToCreate</leftValueReference>
+                <operator>IsNull</operator>
+                <rightValue>
+                    <booleanValue>false</booleanValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Create_All_Tasks</targetReference>
+            </connector>
+            <label>Has Tasks</label>
+        </rules>
+    </decisions>
+
+    <!-- Loops -->
+    <loops>
+        <name>Loop_Open_Tasks</name>
+        <label>Loop Through Open Tasks</label>
+        <locationX>264</locationX>
+        <locationY>458</locationY>
+        <collectionReference>Get_Open_Tasks_For_Leads</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Collect_Lead_Ids_With_Tasks</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Loop_Stale_Leads</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+    <loops>
+        <name>Loop_Stale_Leads</name>
+        <label>Loop Through Stale Leads</label>
+        <locationX>264</locationX>
+        <locationY>566</locationY>
+        <collectionReference>Get_Stale_Leads</collectionReference>
+        <iterationOrder>Asc</iterationOrder>
+        <nextValueConnector>
+            <targetReference>Check_Lead_Has_Open_Task</targetReference>
+        </nextValueConnector>
+        <noMoreValuesConnector>
+            <targetReference>Check_Tasks_To_Create</targetReference>
+        </noMoreValuesConnector>
+    </loops>
+
+    <!-- Record Lookups - ALL OUTSIDE LOOPS -->
+    <recordLookups>
+        <name>Get_Stale_Leads</name>
+        <label>Get Stale Leads</label>
+        <locationX>176</locationX>
+        <locationY>242</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Check_Leads_Found</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>LastModifiedDate</field>
+            <operator>LessThan</operator>
+            <value>
+                <elementReference>varStaleDate</elementReference>
+            </value>
+        </filters>
+        <filters>
+            <field>IsConverted</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Closed - Converted</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Closed - Not Converted</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Status</field>
+            <operator>NotEqualTo</operator>
+            <value>
+                <stringValue>Dormant</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Lead</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+    <recordLookups>
+        <name>Get_Open_Tasks_For_Leads</name>
+        <label>Get Open Tasks for All Leads</label>
+        <locationX>264</locationX>
+        <locationY>350</locationY>
+        <assignNullValuesIfNoRecordsFound>true</assignNullValuesIfNoRecordsFound>
+        <connector>
+            <targetReference>Loop_Open_Tasks</targetReference>
+        </connector>
+        <filterLogic>and</filterLogic>
+        <filters>
+            <field>IsClosed</field>
+            <operator>EqualTo</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Subject</field>
+            <operator>Contains</operator>
+            <value>
+                <stringValue>No activity</stringValue>
+            </value>
+        </filters>
+        <getFirstRecordOnly>false</getFirstRecordOnly>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordLookups>
+
+    <!-- Record Creates - SINGLE DML OUTSIDE LOOP -->
+    <recordCreates>
+        <name>Create_All_Tasks</name>
+        <label>Create All Tasks</label>
+        <locationX>264</locationX>
+        <locationY>1106</locationY>
+        <inputReference>varTasksToCreate</inputReference>
+    </recordCreates>
+
+    <!-- Start -->
+    <start>
+        <locationX>50</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Calculate_Stale_Date</targetReference>
+        </connector>
+        <schedule>
+            <frequency>Daily</frequency>
+            <startDate>2026-01-24</startDate>
+            <startTime>08:00:00.000Z</startTime>
+        </schedule>
+        <triggerType>Scheduled</triggerType>
+    </start>
+    <status>Active</status>
+</Flow>

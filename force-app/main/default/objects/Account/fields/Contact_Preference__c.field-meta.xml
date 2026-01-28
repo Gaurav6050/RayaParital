@@ -18,6 +18,16 @@
                 <default>false</default>
                 <label>Phone</label>
             </value>
+            <value>
+                <fullName>Text Message</fullName>
+                <default>false</default>
+                <label>Text Message</label>
+            </value>
+            <value>
+                <fullName>Phone Call</fullName>
+                <default>false</default>
+                <label>Phone Call</label>
+            </value>
         </valueSetDefinition>
     </valueSet>
 </CustomField>

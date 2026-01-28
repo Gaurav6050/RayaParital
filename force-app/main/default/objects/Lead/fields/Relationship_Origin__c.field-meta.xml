@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Relationship_Origin__c</fullName>
+    <label>Relationship Origin</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Warm Intro</fullName>
+                <default>false</default>
+                <label>Warm Intro</label>
+            </value>
+            <value>
+                <fullName>Warm Reconnect</fullName>
+                <default>false</default>
+                <label>Warm Reconnect</label>
+            </value>
+            <value>
+                <fullName>Cold Outreach</fullName>
+                <default>false</default>
+                <label>Cold Outreach</label>
+            </value>
+            <value>
+                <fullName>Conference</fullName>
+                <default>false</default>
+                <label>Conference</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

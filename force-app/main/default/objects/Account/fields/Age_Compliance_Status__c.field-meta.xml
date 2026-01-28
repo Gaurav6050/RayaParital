@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Age_Compliance_Status__c</fullName>
+    <externalId>false</externalId>
+    <label>Age Compliance Status</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <trackHistory>false</trackHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>under12</fullName>
+                <default>false</default>
+                <label>Under 12</label>
+            </value>
+            <value>
+                <fullName>minor_12_17</fullName>
+                <default>false</default>
+                <label>Minor (12-17)</label>
+            </value>
+            <value>
+                <fullName>adult</fullName>
+                <default>false</default>
+                <label>Adult (18+)</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

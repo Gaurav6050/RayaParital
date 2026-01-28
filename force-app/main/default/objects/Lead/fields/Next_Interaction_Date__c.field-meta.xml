@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Next_Interaction_Date__c</fullName>
+    <label>Next Interaction Date</label>
+    <type>Date</type>
+    <required>false</required>
+    <description>Scheduled date for next follow-up - used for task automation</description>
+    <trackFeedHistory>false</trackFeedHistory>
+</CustomField>

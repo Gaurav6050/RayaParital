@@ -1,0 +1,645 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Flow xmlns="http://soap.sforce.com/2006/04/metadata">
+    <actionCalls>
+        <name>Send_Partial_Reminder_Email</name>
+        <label>Send Partial Reminder Email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Log_Partial_Follow_Up_Task</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>recipientAddresses</name>
+            <value>
+                <collectionElements>
+                    <elementReference>$Record.PersonEmail</elementReference>
+                </collectionElements>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <inputConfiguratorMode>Custom</inputConfiguratorMode>
+                <stringValue>gaurav@untangleit.in</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>composeEmailContent</name>
+            <value>
+                <stringValue>True</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <stringValue>Your Raya Health intake progress is saved</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>tt_PartialReminder</elementReference>
+                <inputConfiguratorMode>Resource</inputConfiguratorMode>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+        <versionString>2.0.1</versionString>
+    </actionCalls>
+    <actionCalls>
+        <name>send_welcome_email</name>
+        <label>send welcome email</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <actionName>emailSimple</actionName>
+        <actionType>emailSimple</actionType>
+        <connector>
+            <targetReference>Log_Email_Activity</targetReference>
+        </connector>
+        <flowTransactionModel>CurrentTransaction</flowTransactionModel>
+        <inputParameters>
+            <name>emailAddresses</name>
+            <value>
+                <elementReference>$Record.PersonEmail</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderType</name>
+            <value>
+                <stringValue>OrgWideEmailAddress</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>senderAddress</name>
+            <value>
+                <stringValue>gaurav@untangleit.in</stringValue>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailSubject</name>
+            <value>
+                <elementReference>f_DynamicEmailSubject</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>emailBody</name>
+            <value>
+                <elementReference>f_DynamicEmailBody</elementReference>
+            </value>
+        </inputParameters>
+        <inputParameters>
+            <name>sendRichBody</name>
+            <value>
+                <booleanValue>true</booleanValue>
+            </value>
+        </inputParameters>
+        <nameSegment>emailSimple</nameSegment>
+        <offset>0</offset>
+    </actionCalls>
+    <apiVersion>65.0</apiVersion>
+    <areMetricsLoggedToDataCloud>false</areMetricsLoggedToDataCloud>
+    <decisions>
+        <name>Is_Still_Abandoned</name>
+        <label>Is Still Abandoned?</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>No - Finished</defaultConnectorLabel>
+        <rules>
+            <name>Yes_Still_Partial</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>$Record.Form_Status__c</leftValueReference>
+                <operator>EqualTo</operator>
+                <rightValue>
+                    <stringValue>Partial</stringValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Send_Partial_Reminder_Email</targetReference>
+            </connector>
+            <label>Yes - Still Partial</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Journey_Path_Decision</name>
+        <label>Journey Path Decision</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnector>
+            <targetReference>send_welcome_email</targetReference>
+        </defaultConnector>
+        <defaultConnectorLabel>Standard Journey (13+)</defaultConnectorLabel>
+        <rules>
+            <name>Under_12_Compliance_Check</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>f_PatientAge</leftValueReference>
+                <operator>LessThanOrEqualTo</operator>
+                <rightValue>
+                    <numberValue>12.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Log_Urgent_Minor_Review_Task</targetReference>
+            </connector>
+            <label>Under 12 Compliance Check</label>
+        </rules>
+    </decisions>
+    <decisions>
+        <name>Post_Email_Minor_Check</name>
+        <label>Post Email Minor Check</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <defaultConnectorLabel>End (Adult)</defaultConnectorLabel>
+        <rules>
+            <name>Is_Minor_13_17</name>
+            <conditionLogic>and</conditionLogic>
+            <conditions>
+                <leftValueReference>f_PatientAge</leftValueReference>
+                <operator>LessThan</operator>
+                <rightValue>
+                    <numberValue>18.0</numberValue>
+                </rightValue>
+            </conditions>
+            <connector>
+                <targetReference>Log_Minor_Autonomy_Review</targetReference>
+            </connector>
+            <label>Is Minor (13-17)</label>
+        </rules>
+    </decisions>
+    <environments>Default</environments>
+    <formulas>
+        <name>f_DynamicEmailBody</name>
+        <dataType>String</dataType>
+        <expression>CASE({!$Record.Support_Type__c}, 
+            &quot;Abortion Support&quot;, {!tt_AbortionSupport},
+            &quot;Birth Support&quot;, {!tt_BirthSupport},
+            &quot;Postpartum Support&quot;, {!tt_PostpartumSupport},
+            &quot;Pregnancy Loss&quot;, {!tt_PregnancyLoss},
+            {!emailBodyHTML})</expression>
+    </formulas>
+    <formulas>
+        <name>f_DynamicEmailSubject</name>
+        <dataType>String</dataType>
+        <expression>CASE({!$Record.Support_Type__c}, 
+            &quot;Abortion Support&quot;, &quot;Thank you for trusting us with your care&quot;,
+            &quot;Birth Support&quot;, &quot;Thank you for sharing your care needs&quot;,
+            &quot;Postpartum Support&quot;, &quot;Your postpartum care with Raya Health&quot;,
+            &quot;Pregnancy Loss&quot;, &quot;We are holding space for you&quot;,
+            &quot;Welcome to Raya Health&quot;)</expression>
+    </formulas>
+    <formulas>
+        <name>f_PatientAge</name>
+        <dataType>Number</dataType>
+        <expression>YEAR({!$Flow.CurrentDate}) - YEAR({!$Record.PersonBirthdate}) - IF( (MONTH({!$Flow.CurrentDate}) &lt; MONTH({!$Record.PersonBirthdate})) || ((MONTH({!$Flow.CurrentDate}) == MONTH({!$Record.PersonBirthdate})) &amp;&amp; (DAY({!$Flow.CurrentDate}) &lt; DAY({!$Record.PersonBirthdate}))), 1, 0)</expression>
+        <scale>0</scale>
+    </formulas>
+    <interviewLabel>Welcome Email Flow {!$Flow.CurrentDateTime}</interviewLabel>
+    <label>Welcome Email Flow</label>
+    <processMetadataValues>
+        <name>BuilderType</name>
+        <value>
+            <stringValue>LightningFlowBuilder</stringValue>
+        </value>
+    </processMetadataValues>
+    <processMetadataValues>
+        <name>CanvasMode</name>
+        <value>
+            <stringValue>AUTO_LAYOUT_CANVAS</stringValue>
+        </value>
+    </processMetadataValues>
+    <processType>AutoLaunchedFlow</processType>
+    <recordCreates>
+        <name>Log_Email_Activity</name>
+        <label>Log Email Activity</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Post_Email_Minor_Check</targetReference>
+        </connector>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Welcome email sent successfully to patient.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Status</field>
+            <value>
+                <stringValue>Completed</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Sent Welcome Email</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhoId</field>
+            <value>
+                <elementReference>$Record.PersonContactId</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <name>Log_Minor_Autonomy_Review</name>
+        <label>Log Minor Autonomy Review</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Patient is a minor (13-17). Welcome email has been sent. Please review intake details for autonomy/consent.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Follow-up: Review Minor Patient (13-17)</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <recordCreates>
+        <name>Log_Partial_Follow_Up_Task</name>
+        <label>Log Partial Follow Up Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>ActivityDate</field>
+            <value>
+                <elementReference>$Flow.CurrentDate</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Patient started intake but stopped at &apos;Partial&apos; status. Reminder email sent. Follow up if needed.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>OwnerId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>Normal</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>Follow Up: Partial Intake Abandoned</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+        <storeOutputAutomatically>true</storeOutputAutomatically>
+    </recordCreates>
+    <recordCreates>
+        <name>Log_Urgent_Minor_Review_Task</name>
+        <label>Log Urgent Minor Review Task</label>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <inputAssignments>
+            <field>Description</field>
+            <value>
+                <stringValue>Patient is age 12 or under. Automated welcome email suppressed for compliance. Please follow up directly.</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Priority</field>
+            <value>
+                <stringValue>High</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>Subject</field>
+            <value>
+                <stringValue>URGENT: Minor Patient Intake Review Required</stringValue>
+            </value>
+        </inputAssignments>
+        <inputAssignments>
+            <field>WhatId</field>
+            <value>
+                <elementReference>$Record.Id</elementReference>
+            </value>
+        </inputAssignments>
+        <object>Task</object>
+    </recordCreates>
+    <start>
+        <locationX>0</locationX>
+        <locationY>0</locationY>
+        <connector>
+            <targetReference>Journey_Path_Decision</targetReference>
+        </connector>
+        <doesRequireRecordChangedToMeetCriteria>true</doesRequireRecordChangedToMeetCriteria>
+        <filterLogic>1 AND ( 2 OR 3)</filterLogic>
+        <filters>
+            <field>PersonEmail</field>
+            <operator>IsNull</operator>
+            <value>
+                <booleanValue>false</booleanValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Form_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Complete</stringValue>
+            </value>
+        </filters>
+        <filters>
+            <field>Form_Status__c</field>
+            <operator>EqualTo</operator>
+            <value>
+                <stringValue>Partial - Age Compliance</stringValue>
+            </value>
+        </filters>
+        <object>Account</object>
+        <recordTriggerType>CreateAndUpdate</recordTriggerType>
+        <scheduledPaths>
+            <name>Partial_Reminder_Delay</name>
+            <connector>
+                <targetReference>Is_Still_Abandoned</targetReference>
+            </connector>
+            <label>Partial Reminder Delay</label>
+            <offsetNumber>1</offsetNumber>
+            <offsetUnit>Minutes</offsetUnit>
+            <recordField>LastModifiedDate</recordField>
+            <timeSource>RecordField</timeSource>
+        </scheduledPaths>
+        <triggerType>RecordAfterSave</triggerType>
+    </start>
+    <status>Active</status>
+    <textTemplates>
+        <name>emailBodyHTML</name>
+        <isViewedAsPlainText>false</isViewedAsPlainText>
+        <text>&lt;html&gt;&lt;body&gt;&lt;p&gt;Default Welcome Email...&lt;/p&gt;&lt;/body&gt;&lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>tt_AbortionSupport</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html style=&quot;margin: 0px; padding: 0px; overflow-y: hidden;&quot;&gt;
+&lt;head&gt;
+	&lt;title&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin: 0px; padding: 0px; font-family: Helvetica, sans-serif; background-color: rgb(232, 239, 230); height: auto; min-height: auto;&quot;&gt;
+&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;
+			&lt;td align=&quot;center&quot; style=&quot;padding: 40px 0;&quot;&gt;
+			&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);&quot; width=&quot;600&quot;&gt;
+				&lt;tbody&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;padding: 30px; border-bottom: 1px solid #E8EFE6;&quot;&gt;&lt;span style=&quot;font-size: 24px; font-weight: 700; color: #2D3A2D; letter-spacing: 1px;&quot;&gt;RAYA HEALTH&lt;/span&gt;&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td style=&quot;padding: 40px 30px; color: #2D3A2D;&quot;&gt;
+						&lt;h1 style=&quot;font-family: &apos;Georgia&apos;, serif; font-size: 28px; font-weight: 400; margin: 0 0 20px 0;&quot;&gt;Hi {!$Record.FirstName},&lt;/h1&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;Thank you for trusting us with your care.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’ve received your intake form for abortion support, and our care team is already reviewing your preferences to thoughtfully match you with the right doula — someone who will walk beside you with care and presence.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;You’ll receive a separate email soon with a secure link to access your personal care portal.&lt;/p&gt;
+						
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;If you have any questions or just need someone to talk to, we’re here.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #2D3A2D; margin: 30px 0 0 0;&quot;&gt;With care,&lt;br&gt;&lt;strong&gt;The Raya Health Team&lt;/strong&gt;&lt;br&gt;&lt;span style=&quot;font-style: italic; color: #5A6B5A;&quot;&gt;Care that listens. Support that stays.&lt;/span&gt;&lt;/p&gt;
+						&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;background-color: #2D3A2D; color: #ffffff; padding: 30px; font-size: 12px;&quot;&gt;&amp;copy; 2026 Raya Health. Personalized Support for Your Journey.&lt;/td&gt;
+					&lt;/tr&gt;
+				&lt;/tbody&gt;
+			&lt;/table&gt;
+			&lt;/td&gt;
+		&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>tt_BirthSupport</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html style=&quot;margin: 0px; padding: 0px; overflow-y: hidden;&quot;&gt;
+&lt;head&gt;
+	&lt;title&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin: 0px; padding: 0px; font-family: Helvetica, sans-serif; background-color: rgb(232, 239, 230); height: auto; min-height: auto;&quot;&gt;
+&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;
+			&lt;td align=&quot;center&quot; style=&quot;padding: 40px 0;&quot;&gt;
+			&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);&quot; width=&quot;600&quot;&gt;
+				&lt;tbody&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;padding: 30px; border-bottom: 1px solid #E8EFE6;&quot;&gt;&lt;span style=&quot;font-size: 24px; font-weight: 700; color: #2D3A2D; letter-spacing: 1px;&quot;&gt;RAYA HEALTH&lt;/span&gt;&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td style=&quot;padding: 40px 30px; color: #2D3A2D;&quot;&gt;
+						&lt;h1 style=&quot;font-family: &apos;Georgia&apos;, serif; font-size: 28px; font-weight: 400; margin: 0 0 20px 0;&quot;&gt;Hi {!$Record.FirstName},&lt;/h1&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;Thank you for sharing your care needs with us.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’ve received your intake form for pregnancy support, and our care team is carefully reviewing your preferences to find a doula who will walk alongside you — through pregnancy, birth, and postpartum — with steadiness, care, and presence.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;You’ll receive a secure link shortly to access your care portal, where you&apos;ll be able to view next steps and connect with your support team.&lt;/p&gt;
+						
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;You’re not in this alone. We’re here, every step of the way.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #2D3A2D; margin: 30px 0 0 0;&quot;&gt;With care,&lt;br&gt;&lt;strong&gt;The Raya Health Team&lt;/strong&gt;&lt;br&gt;&lt;span style=&quot;font-style: italic; color: #5A6B5A;&quot;&gt;Care that listens. Support that stays.&lt;/span&gt;&lt;/p&gt;
+						&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;background-color: #2D3A2D; color: #ffffff; padding: 30px; font-size: 12px;&quot;&gt;&amp;copy; 2026 Raya Health. Personalized Support for Your Journey.&lt;/td&gt;
+					&lt;/tr&gt;
+				&lt;/tbody&gt;
+			&lt;/table&gt;
+			&lt;/td&gt;
+		&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>tt_PartialReminder</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html style=&quot;margin: 0px; padding: 0px; overflow-y: hidden;&quot;&gt;
+&lt;body style=&quot;margin: 0px; padding: 0px; font-family: Helvetica, sans-serif; background-color: rgb(232, 239, 230); height: auto; min-height: auto;&quot;&gt;
+&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;
+    &lt;tbody&gt;
+        &lt;tr&gt;
+            &lt;td align=&quot;center&quot; style=&quot;padding: 40px 0;&quot;&gt;
+            &lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);&quot; width=&quot;600&quot;&gt;
+                &lt;tbody&gt;
+                    &lt;tr&gt;
+                        &lt;td align=&quot;center&quot; style=&quot;padding: 30px; border-bottom: 1px solid #E8EFE6;&quot;&gt;&lt;span style=&quot;font-size: 24px; font-weight: 700; color: #2D3A2D; letter-spacing: 1px;&quot;&gt;RAYA HEALTH&lt;/span&gt;&lt;/td&gt;
+                    &lt;/tr&gt;
+                    &lt;tr&gt;
+                        &lt;td style=&quot;padding: 40px 30px; color: #2D3A2D;&quot;&gt;
+                        &lt;h1 style=&quot;font-family: &apos;Georgia&apos;, serif; font-size: 28px; font-weight: 400; margin: 0 0 20px 0;&quot;&gt;Hi {!$Record.FirstName},&lt;/h1&gt;
+
+                        &lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We noticed you started your care intake form but didn&apos;t quite finish.&lt;/p&gt;
+
+                        &lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;Your progress has been securely saved. When you are ready to continue, simply return to the site or reply to this email, and we can help you pick up where you left off.&lt;/p&gt;
+
+                        &lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’re here to support you at your own pace.&lt;/p&gt;
+
+                        &lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #2D3A2D; margin: 30px 0 0 0;&quot;&gt;With care,&lt;br&gt;&lt;strong&gt;The Raya Health Team&lt;/strong&gt;&lt;br&gt;&lt;span style=&quot;font-style: italic; color: #5A6B5A;&quot;&gt;Care that listens. Support that stays.&lt;/span&gt;&lt;/p&gt;
+                        &lt;/td&gt;
+                    &lt;/tr&gt;
+                    &lt;tr&gt;
+                        &lt;td align=&quot;center&quot; style=&quot;background-color: #2D3A2D; color: #ffffff; padding: 30px; font-size: 12px;&quot;&gt;&amp;copy; 2026 Raya Health. Personalized Support for Your Journey.&lt;/td&gt;
+                    &lt;/tr&gt;
+                &lt;/tbody&gt;
+            &lt;/table&gt;
+            &lt;/td&gt;
+        &lt;/tr&gt;
+    &lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>tt_PostpartumSupport</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html style=&quot;margin: 0px; padding: 0px; overflow-y: hidden;&quot;&gt;
+&lt;head&gt;
+	&lt;title&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin: 0px; padding: 0px; font-family: Helvetica, sans-serif; background-color: rgb(232, 239, 230); height: auto; min-height: auto;&quot;&gt;
+&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;
+			&lt;td align=&quot;center&quot; style=&quot;padding: 40px 0;&quot;&gt;
+			&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);&quot; width=&quot;600&quot;&gt;
+				&lt;tbody&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;padding: 30px; border-bottom: 1px solid #E8EFE6;&quot;&gt;&lt;span style=&quot;font-size: 24px; font-weight: 700; color: #2D3A2D; letter-spacing: 1px;&quot;&gt;RAYA HEALTH&lt;/span&gt;&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td style=&quot;padding: 40px 30px; color: #2D3A2D;&quot;&gt;
+						&lt;h1 style=&quot;font-family: &apos;Georgia&apos;, serif; font-size: 28px; font-weight: 400; margin: 0 0 20px 0;&quot;&gt;Hi {!$Record.FirstName},&lt;/h1&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;Thank you for letting us be part of your postpartum care.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’ve received your intake form, and our team is reviewing your preferences to thoughtfully match you with a doula who can support you in this new chapter — with gentle presence, real care, and steady hands.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;Soon, you’ll receive a secure link to access your care portal, where you’ll be able to view next steps and your support team.&lt;/p&gt;
+						
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;There’s no right way to feel in this season — but you don’t have to figure it out alone. We’re here.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #2D3A2D; margin: 30px 0 0 0;&quot;&gt;With care,&lt;br&gt;&lt;strong&gt;The Raya Health Team&lt;/strong&gt;&lt;br&gt;&lt;span style=&quot;font-style: italic; color: #5A6B5A;&quot;&gt;Care that listens. Support that stays.&lt;/span&gt;&lt;/p&gt;
+						&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;background-color: #2D3A2D; color: #ffffff; padding: 30px; font-size: 12px;&quot;&gt;&amp;copy; 2026 Raya Health. Personalized Support for Your Journey.&lt;/td&gt;
+					&lt;/tr&gt;
+				&lt;/tbody&gt;
+			&lt;/table&gt;
+			&lt;/td&gt;
+		&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+    <textTemplates>
+        <name>tt_PregnancyLoss</name>
+        <isViewedAsPlainText>true</isViewedAsPlainText>
+        <text>&lt;html style=&quot;margin: 0px; padding: 0px; overflow-y: hidden;&quot;&gt;
+&lt;head&gt;
+	&lt;title&gt;&lt;/title&gt;
+&lt;/head&gt;
+&lt;body style=&quot;margin: 0px; padding: 0px; font-family: Helvetica, sans-serif; background-color: rgb(232, 239, 230); height: auto; min-height: auto;&quot;&gt;
+&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; width=&quot;100%&quot;&gt;
+	&lt;tbody&gt;
+		&lt;tr&gt;
+			&lt;td align=&quot;center&quot; style=&quot;padding: 40px 0;&quot;&gt;
+			&lt;table border=&quot;0&quot; cellpadding=&quot;0&quot; cellspacing=&quot;0&quot; style=&quot;background-color: #ffffff; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.05);&quot; width=&quot;600&quot;&gt;
+				&lt;tbody&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;padding: 30px; border-bottom: 1px solid #E8EFE6;&quot;&gt;&lt;span style=&quot;font-size: 24px; font-weight: 700; color: #2D3A2D; letter-spacing: 1px;&quot;&gt;RAYA HEALTH&lt;/span&gt;&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td style=&quot;padding: 40px 30px; color: #2D3A2D;&quot;&gt;
+						&lt;h1 style=&quot;font-family: &apos;Georgia&apos;, serif; font-size: 28px; font-weight: 400; margin: 0 0 20px 0;&quot;&gt;Hello {!$Record.FirstName},&lt;/h1&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’re holding space for your loss — and we want you to know that your grief is seen and honored here.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’ve received your intake form, and our care team is reviewing it to connect you with a doula who can support you through this time with care that is gentle, grounding, and present.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;You’ll receive a secure link shortly to access your care portal and begin connecting with your support team — at your pace, when you’re ready.&lt;/p&gt;
+						
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #5A6B5A; margin: 0 0 20px 0;&quot;&gt;We’re here for you, not just today, but for as long as you need.&lt;/p&gt;
+
+						&lt;p style=&quot;font-size: 16px; line-height: 1.6; color: #2D3A2D; margin: 30px 0 0 0;&quot;&gt;With warmth,&lt;br&gt;&lt;strong&gt;The Raya Health Team&lt;/strong&gt;&lt;br&gt;&lt;span style=&quot;font-style: italic; color: #5A6B5A;&quot;&gt;Care that listens. Support that stays.&lt;/span&gt;&lt;/p&gt;
+						&lt;/td&gt;
+					&lt;/tr&gt;
+					&lt;tr&gt;
+						&lt;td align=&quot;center&quot; style=&quot;background-color: #2D3A2D; color: #ffffff; padding: 30px; font-size: 12px;&quot;&gt;&amp;copy; 2026 Raya Health. Personalized Support for Your Journey.&lt;/td&gt;
+					&lt;/tr&gt;
+				&lt;/tbody&gt;
+			&lt;/table&gt;
+			&lt;/td&gt;
+		&lt;/tr&gt;
+	&lt;/tbody&gt;
+&lt;/table&gt;
+&lt;/body&gt;
+&lt;/html&gt;</text>
+    </textTemplates>
+</Flow>

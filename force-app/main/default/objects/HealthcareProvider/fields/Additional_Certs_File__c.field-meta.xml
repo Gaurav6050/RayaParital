@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Additional_Certs_File__c</fullName>
+    <description>URL link to additional certification files (Google Drive link from form upload).</description>
+    <inlineHelpText>Link to uploaded additional certification documents (lactation, childbirth education, etc.).</inlineHelpText>
+    <label>Additional Certifications File</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <type>Url</type>
+</CustomField>

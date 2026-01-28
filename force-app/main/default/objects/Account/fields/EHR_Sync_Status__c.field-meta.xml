@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EHR_Sync_Status__c</fullName>
+    <label>EHR Sync Status</label>
+    <type>Picklist</type>
+    <required>false</required>
+    <description>Tracks the synchronization status with Raya Health EHR</description>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pending</fullName>
+                <label>Pending</label>
+                <default>false</default>
+            </value>
+            <value>
+                <fullName>Synced</fullName>
+                <label>Synced</label>
+                <default>false</default>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <label>Failed</label>
+                <default>false</default>
+            </value>
+            <value>
+                <fullName>Not Required</fullName>
+                <label>Not Required</label>
+                <default>false</default>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,308 @@
+﻿{
+  "status": 0,
+  "result": {
+    "checkOnly": false,
+    "completedDate": "2026-01-27T04:48:14.000Z",
+    "createdBy": "005al00000OXIGT",
+    "createdByName": "Harry Singh",
+    "createdDate": "2026-01-27T04:48:08.000Z",
+    "details": {
+      "componentSuccesses": [
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/Account.object",
+          "fullName": "Account.EHR_Last_Sync_Date__c",
+          "id": "00NWF000004BiwH2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/Account.object",
+          "fullName": "Account.EHR_Patient_Id__c",
+          "id": "00NWF000004BiwI2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/Account.object",
+          "fullName": "Account.EHR_Sync_Status__c",
+          "id": "00NWF000004BiwJ2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Account_Id__c",
+          "id": "00NWF000004BiwK2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.EHR_Reference_Id__c",
+          "id": "00NWF000004BiwL2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Error_Message__c",
+          "id": "00NWF000004BiwM2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Integration_Date__c",
+          "id": "00NWF000004BiwN2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Provider_Id__c",
+          "id": "00NWF000004BiwO2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Response_Body__c",
+          "id": "00NWF000004BiwP2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Status_Code__c",
+          "id": "00NWF000004BiwQ2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomField",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:12.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c.Status__c",
+          "id": "00NWF000004BiwR2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "ApexClass",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:13.000Z",
+          "deleted": false,
+          "fileName": "classes/EHRPatientService.cls",
+          "fullName": "EHRPatientService",
+          "id": "01pWF000001iDaTYAU",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "ApexClass",
+          "created": false,
+          "createdDate": "2026-01-27T04:48:13.000Z",
+          "deleted": false,
+          "fileName": "classes/PatientIntakeResource.cls",
+          "fullName": "PatientIntakeResource",
+          "id": "01pWF000001esU9YAI",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "CustomObject",
+          "created": true,
+          "createdDate": "2026-01-27T04:48:13.000Z",
+          "deleted": false,
+          "fileName": "objects/EHR_Integration_Log__c.object",
+          "fullName": "EHR_Integration_Log__c",
+          "id": "01IWF000003Zi1F2AS",
+          "success": true
+        },
+        {
+          "changed": true,
+          "componentType": "",
+          "created": false,
+          "createdDate": "2026-01-27T04:48:13.000Z",
+          "deleted": false,
+          "fileName": "package.xml",
+          "fullName": "package.xml",
+          "success": true
+        }
+      ],
+      "runTestResult": {
+        "numFailures": 0,
+        "numTestsRun": 0,
+        "totalTime": 0,
+        "codeCoverage": [],
+        "codeCoverageWarnings": [],
+        "failures": [],
+        "flowCoverage": [],
+        "flowCoverageWarnings": [],
+        "successes": []
+      },
+      "componentFailures": []
+    },
+    "done": true,
+    "id": "0AfWF00000BmI9B0AV",
+    "ignoreWarnings": false,
+    "lastModifiedDate": "2026-01-27T04:48:14.000Z",
+    "numberComponentErrors": 0,
+    "numberComponentsDeployed": 14,
+    "numberComponentsTotal": 14,
+    "numberFiles": "9",
+    "numberTestErrors": 0,
+    "numberTestsCompleted": 0,
+    "numberTestsTotal": 0,
+    "rollbackOnError": true,
+    "runTestsEnabled": false,
+    "startDate": "2026-01-27T04:48:08.000Z",
+    "status": "Succeeded",
+    "success": true,
+    "zipSize": 10839,
+    "files": [
+      {
+        "fullName": "EHRPatientService",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\classes\\EHRPatientService.cls"
+      },
+      {
+        "fullName": "EHRPatientService",
+        "type": "ApexClass",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\classes\\EHRPatientService.cls-meta.xml"
+      },
+      {
+        "fullName": "PatientIntakeResource",
+        "type": "ApexClass",
+        "state": "Changed",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\classes\\PatientIntakeResource.cls"
+      },
+      {
+        "fullName": "PatientIntakeResource",
+        "type": "ApexClass",
+        "state": "Changed",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\classes\\PatientIntakeResource.cls-meta.xml"
+      },
+      {
+        "fullName": "Account.EHR_Last_Sync_Date__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\Account\\fields\\EHR_Last_Sync_Date__c.field-meta.xml"
+      },
+      {
+        "fullName": "Account.EHR_Patient_Id__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\Account\\fields\\EHR_Patient_Id__c.field-meta.xml"
+      },
+      {
+        "fullName": "Account.EHR_Sync_Status__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\Account\\fields\\EHR_Sync_Status__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Account_Id__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Account_Id__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.EHR_Reference_Id__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\EHR_Reference_Id__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Error_Message__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Error_Message__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Integration_Date__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Integration_Date__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Provider_Id__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Provider_Id__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Response_Body__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Response_Body__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Status_Code__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Status_Code__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c.Status__c",
+        "type": "CustomField",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\fields\\Status__c.field-meta.xml"
+      },
+      {
+        "fullName": "EHR_Integration_Log__c",
+        "type": "CustomObject",
+        "state": "Created",
+        "filePath": "C:\\Users\\gaura\\OneDrive\\Desktop\\RayaPartial\\RayaParital\\force-app\\main\\default\\objects\\EHR_Integration_Log__c\\EHR_Integration_Log__c.object-meta.xml"
+      }
+    ],
+    "zipFileCount": 7,
+    "deployUrl": "https://findraya--uitpartial.sandbox.my.salesforce.com/lightning/setup/DeployStatus/page?address=%2Fchangemgmt%2FmonitorDeploymentsDetails.apexp%3FasyncId%3D0AfWF00000BmI9B0AV%26retURL%3D%252Fchangemgmt%252FmonitorDeployment.apexp"
+  },
+  "warnings": []
+}

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<RemoteSiteSetting xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Raya_Health_EHR</fullName>
+    <description>Raya Health EHR Backend API for patient and provider sync</description>
+    <disableProtocolSecurity>false</disableProtocolSecurity>
+    <isActive>true</isActive>
+    <url>https://raya-be.ditstekcloud.com</url>
+</RemoteSiteSetting>

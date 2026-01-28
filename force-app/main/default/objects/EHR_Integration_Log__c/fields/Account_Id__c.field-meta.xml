@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Account_Id__c</fullName>
+    <label>Patient Account</label>
+    <type>Lookup</type>
+    <referenceTo>Account</referenceTo>
+    <relationshipName>EHR_Integration_Logs</relationshipName>
+    <relationshipLabel>EHR Integration Logs</relationshipLabel>
+    <required>false</required>
+    <description>Links this log entry to a Patient Account for patient integrations</description>
+    <deleteConstraint>SetNull</deleteConstraint>
+</CustomField>

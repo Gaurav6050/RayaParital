@@ -1,0 +1,6 @@
+FirstName,LastName,Email,Phone,Birthdate,Pronouns__c,Ethnicity__c,Alternate_Email__c
+Maria,Rodriguez,maria.rodriguez@example.com,(415) 555-0101,1985-03-15,She/Her,Hispanic/Latino,maria.r.alt@example.com
+Sarah,Chen,sarah.chen@example.com,(510) 555-0202,1988-07-22,She/Her,Asian,s.chen.backup@example.com
+Jennifer,Washington,jennifer.washington@example.com,(619) 555-0303,1990-11-08,She/Her,Black/African American,jwashington@example.com
+Emily,Thompson,emily.thompson@example.com,(916) 555-0404,1987-05-30,They/Them,White,ethompson.alt@example.com
+Aisha,Patel,aisha.patel@example.com,(213) 555-0505,1992-09-18,She/Her,Asian,aisha.p.contact@example.com

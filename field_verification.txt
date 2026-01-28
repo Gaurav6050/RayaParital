@@ -1,0 +1,56 @@
+COMPLETE FIELD MAPPING VERIFICATION
+========================================================================================================================
+#    Form Column Name                                                       Salesforce Field                             
+========================================================================================================================
+1    FF                                                                     EXCLUDED - System field                      
+2    Full Name                                                              Contact.Name (Standard FirstName/LastName)   
+3    Please list your National Provider Identifier (NPI) for yourself ...   HealthcareProvider.NPI_Number__c             
+4    Email                                                                  Contact.Email (Standard)                     
+5    Phone Number                                                           Contact.Phone (Standard)                     
+6    Cities/Counties served                                                 HealthcareProvider.Counties_Served__c        
+7    What doula certification(s) do you hold? (Include certification b...   HealthcareProvider.Certifications_List__c    
+8    Please upload copies of your certification(s)                          FILE UPLOAD - ContentDocument                
+9    Are you in-network with any health plans and/or organizations? If...   HealthcareProvider.In_Network_Plans__c       
+10   Are you CPR certified from from the American Red Cross (ARC) or A...   HealthcareProvider.CPR_Certified__c          
+11   Please upload a copy of your CPR certification                         FILE UPLOAD - ContentDocument                
+12   Do you have HIPAA training certification?                              HealthcareProvider.HIPAA_Certified__c        
+13   Please upload a copy of your HIPPA certification (if applicable)       FILE UPLOAD - ContentDocument                
+14   What are your specialties? Please list all of them.                    HealthcareProvider.Specialties__c            
+15   Do you have additional certifications? (e.g., lactation support, ...   HealthcareProvider.Additional_Certs__c       
+16   If yes to the above question, please upload any additional copies...   FILE UPLOAD - ContentDocument                
+17   How many families have you supported?                                  HealthcareProvider.Families_Supported__c     
+18   What is your hourly rate/cost expectation?                             HealthcareProvider.Hourly_Rate__c            
+19   What is your experience with specific populations or needs? (e.g....   HealthcareProvider.Population_Experience__c  
+20   What is your philosophy or approach to prenatal, birth and postpa...   HealthcareProvider.Philosophy__c             
+21   What months are you available to take on patients?                     HealthcareProvider.Availability_Months__c    
+22   If you have an Employer Identification Number (EIN), or FEIN, for...   HealthcareProvider.EIN_FEIN__c               
+23   If you have any kind of insurance associated with your practice, ...   FILE UPLOAD - ContentDocument                
+24   Were you referred by anyone?                                           HealthcareProvider.Referred_By__c            
+25   What languages, besides English, do you speak (if any?)                HealthcareProvider.Languages_Spoken__c       
+26   How do you prefer to engage with your patients? (Check all that a...   HealthcareProvider.Engagement_Preference__c  
+27   What type of Doula Care do you offer? (Check all that apply)           HealthcareProvider.Doula_Care_Type__c        
+28   Will you support patients IN-PERSON during labor + delivery?           HealthcareProvider.In_Person_Labor_Support__c
+29   If you are not Medi-Cal Approved, would you like Raya Health to a...   HealthcareProvider.Needs_Medi_Cal_Assistance__c
+30   What are your preferred pronouns?                                      Contact.Pronouns__c                          
+31   Website or Instagram Profile                                           HealthcareProvider.Website_Social__c         
+32   How many years of experience do you have?                              HealthcareProvider.Years_of_Experience__c    
+33   Are you comfortable encouraging vaccinations for both mom, child,...   HealthcareProvider.Vaccination_Comfort__c    
+34   What is your ethnicity?                                                Contact.Ethnicity__c                         
+35   Date of Birth                                                          Contact.Birthdate (Standard)                 
+36   If you are Medi-Cal Approved, please upload your Medi-Cal/DHCS ap...   FILE UPLOAD - ContentDocument + Medi_Cal_Approved__c
+37   Please upload a headshot for us to use on your profile page.           FILE UPLOAD - ContentDocument + Headshot_URL__c
+38   Please write your bio down below.                                      HealthcareProvider.Bio__c                    
+39   Column 38                                                              EXCLUDED - System field                      
+40   Please write down any questions, comments, or concerns you may ha...   HealthcareProvider.Provider_Comments__c      
+41   Column 28                                                              EXCLUDED - System field                      
+42   Column 1                                                               EXCLUDED - System field                      
+43   Added to Raya Platform                                                 HealthcareProvider.Added_to_Raya__c          
+44   Added to Medical                                                       HealthcareProvider.Added_to_Medical__c       
+45   Added to Wingspan HR                                                   HealthcareProvider.Added_to_Wingspan__c      
+46   Added to Counties                                                      HealthcareProvider.Added_to_Counties__c      
+47   Final Review Practice Better                                           HealthcareProvider.Practice_Better_Review__c 
+48   Bio Page on Website                                                    HealthcareProvider.Bio_Page_Created__c       
+49   Bio Website Page Link                                                  HealthcareProvider.Bio_Website_Link__c       
+50   Need Bio Website?                                                      HealthcareProvider.Need_Bio_Website__c       
+51   Alternate Email Address                                                Contact.Alternate_Email__c                   
+========================================================================================================================

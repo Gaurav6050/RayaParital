@@ -1,0 +1,146 @@
+====================================================================================================
+EXCEL FILE - RAYA DOULA CERTIFICATION FORM (RESPONSES)
+====================================================================================================
+
+Available sheets: ['Form Responses 1', 'Patient Referrals', 'Claim Errors', 'Blue Shield Claims', 'Provider Insurance Matrix', 'San Diego Doulas', 'LA Doulas', 'San Diego + LA', 'Bay Area + Sacramento', 'Sacramento Doulas', 'Bay Area Doulas', 'Sacramento County', 'Nevada County', 'Placer County', 'El Dorado County', 'Sutter County', 'Yolo County', 'Solano County', 'Napa County', 'Contra Costa County', 'Marin County', 'Alameda County', 'San Francisco County', 'San Mateo County', 'Santa Clara County', 'Santa Cruz County', 'Ventura County', 'Los Angeles County', 'Orange County', 'Riverside County', 'San Diego County', 'Imperial County']
+
+Reading sheet: 'Form Responses 1'
+
+====================================================================================================
+FORM FIELD COLUMNS
+====================================================================================================
+1. FF
+2. Full Name
+3. Please list your National Provider Identifier (NPI) for yourself below.
+4. Email
+5. Phone Number
+6. Cities/Counties served
+7. What doula certification(s) do you hold? (Include certification bodies + year you received training)
+8. Please upload copies of your certification(s)
+9. Are you in-network with any health plans and/or organizations? If so, please list below
+10. Are you CPR certified from from the American Red Cross (ARC) or American Heart Association (AHA)?
+11. Please upload a copy of your CPR certification
+12. Do you have HIPAA training certification? 
+13. Please upload a copy of your HIPPA certification (if applicable)
+14. What are your specialties? Please list all of them.
+15. Do you have additional certifications? (e.g., lactation support, childbirth education)
+16. If yes to the above question, please upload any additional copies of certifications
+17. How many families have you supported?
+18. What is your hourly rate/cost expectation?
+19. What is your experience with specific populations or needs? (e.g., Plus-Size, LGBTQ+, IVF, high-risk pregnancies, VBAC, first-time parents, etc)
+20. What is your philosophy or approach to prenatal, birth and postpartum support?
+21. What months are you available to take on patients?
+22. If you have an Employer Identification Number (EIN), or FEIN, for your practice, please list it below.
+23. If you have any kind of insurance associated with your practice, please upload them below.
+24. Were you referred by anyone?
+25. What languages, besides English, do you speak (if any?)
+26. How do you prefer to engage with your patients? (Check all that apply)
+27. What type of Doula Care do you offer? (Check all that apply)
+28. Will you support patients IN-PERSON during labor + delivery?
+29. If you are not Medi-Cal Approved, would you like Raya Health to assist you in getting Medi-Cal Approved? 
+30. What are your preferred pronouns? 
+31. Website or Instagram Profile
+32. How many years of experience do you have?
+33. Are you comfortable encouraging vaccinations for both mom, child, and family members?
+34. What is your ethnicity?
+35. Date of Birth
+36. If you are Medi-Cal Approved, please upload your Medi-Cal/DHCS approval letter.
+37. Please upload a headshot for us to use on your profile page.
+38. Please write your bio down below.
+39. Column 38
+40. Please write down any questions, comments, or concerns you may have, and we will get back to you as soon as possible!
+41. Column 28
+42. Column 1
+43. Added to Raya Platform
+44. Added to Medical
+45. Added to Wingspan HR
+46. Added to Counties
+47. Final Review Practice Better
+48. Bio Page on Website
+49. Bio Website Page Link
+50. Need Bio Website? 
+51. Alternate Email Address
+
+
+====================================================================================================
+SALESFORCE FIELDS FOR HEALTH CLOUD DOCUMENTATION
+====================================================================================================
+
+Document Paragraphs:
+----------------------------------------------------------------------------------------------------
+Antigravity Prompt: Create Fields for Form Responses (A-AY)
+"Please create the following custom fields in Salesforce to support a Health Cloud implementation for Raya Health. Ensure the API names, data types, and picklist values match this list exactly.
+1. Contact Object (Personal Data)
+Alternate Email Address: Alternate_Email__c | Type: Email.
+
+Preferred Pronouns: Pronouns__c | Type: Picklist | Values: He/Him, She/Her, They/Them, Prefer not to say.
+
+Ethnicity: Ethnicity__c | Type: Picklist | Values: Asian, Black/African American, Hispanic/Latino, White, Other.
+
+Languages Spoken: Languages_Spoken__c | Type: Multi-Select Picklist | Values: English, Spanish, Cantonese, Mandarin, Tagalog, Vietnamese.
+
+Website or Instagram Profile: Website_Social__c | Type: URL.
+
+Referred By: Referred_By__c | Type: Text (255).
+
+2. Healthcare Provider Object (Professional Data)
+NPI Number: NPI_Number__c | Type: Text (10).
+
+EIN or FEIN: EIN_FEIN__c | Type: Text (20).
+
+Bio: Bio__c | Type: Long Text Area.
+
+Headshot URL: Headshot_URL__c | Type: URL.
+
+Years of Experience: Years_of_Experience__c | Type: Number (2, 0).
+
+Families Supported: Families_Supported__c | Type: Number (6, 0).
+
+Hourly Rate/Cost Expectation: Hourly_Rate__c | Type: Currency (12, 2).
+
+Specialties: Specialties__c | Type: Multi-Select Picklist | Values: Fertility, Pregnancy, Labor & Birth, Postpartum, Loss/Bereavement.
+
+Doula Care Type: Doula_Care_Type__c | Type: Multi-Select Picklist | Values: Birth Doula, Postpartum Doula, Full Spectrum.
+
+Engagement Preference: Engagement_Preference__c | Type: Multi-Select Picklist | Values: In-Person, Virtual, Hybrid.
+
+Counties Served: Counties_Served__c | Type: Multi-Select Picklist | Values: Alameda, Los Angeles, San Francisco, Santa Clara, San Mateo.
+
+Certifications Held: Certifications_List__c | Type: Long Text Area.
+
+Additional Certifications: Additional_Certs__c | Type: Long Text Area.
+
+Philosophy / Approach: Philosophy__c | Type: Long Text Area.
+
+Population Experience: Population_Experience__c | Type: Long Text Area.
+
+Availability (Months): Availability_Months__c | Type: Multi-Select Picklist | Values: Jan, Feb, Mar, Apr, May, Jun, Jul, Aug, Sep, Oct, Nov, Dec.
+
+CPR Certified (ARC/AHA): CPR_Certified__c | Type: Checkbox.
+
+HIPAA Certified: HIPAA_Certified__c | Type: Checkbox.
+
+Medi-Cal Approved: Medi_Cal_Approved__c | Type: Checkbox.
+
+Needs Medi-Cal Assistance: Needs_Medi_Cal_Assistance__c | Type: Checkbox.
+
+In-Person Labor Support: In_Person_Labor_Support__c | Type: Checkbox.
+
+Vaccination Comfort: Vaccination_Comfort__c | Type: Checkbox.
+
+Medi-Cal Approved: Medi_Cal_Approved__c | Type: Checkbox.
+
+3. Administrative & Tracking Fields (Healthcare Provider Object)
+Added to Raya Platform: Added_to_Raya__c | Type: Checkbox.
+
+Added to Medical: Added_to_Medical__c | Type: Checkbox.
+
+Added to Wingspan HR: Added_to_Wingspan__c | Type: Checkbox.
+
+Added to Counties: Added_to_Counties__c | Type: Checkbox.
+
+Bio Page on Website: Bio_Page_Created__c | Type: Checkbox.
+
+Bio Website Page Link: Bio_Website_Link__c | Type: URL.
+
+Final Review Practice Better: Practice_Better_Review__c | Type: Checkbox."

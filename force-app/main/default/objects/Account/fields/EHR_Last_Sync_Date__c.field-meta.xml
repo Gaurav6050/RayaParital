@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>EHR_Last_Sync_Date__c</fullName>
+    <label>EHR Last Sync Date</label>
+    <type>DateTime</type>
+    <required>false</required>
+    <description>Timestamp of the last successful EHR synchronization</description>
+    <inlineHelpText>Automatically updated when patient data is successfully synced to EHR</inlineHelpText>
+</CustomField>

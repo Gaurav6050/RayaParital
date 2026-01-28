@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Hospital_Facilities__c</fullName>
+    <description>Hospitals and birthing facilities where the doula provides their services. Stored as semicolon-separated list.</description>
+    <externalId>false</externalId>
+    <label>Hospital Facilities</label>
+    <length>32768</length>
+    <trackHistory>false</trackHistory>
+    <type>LongTextArea</type>
+    <visibleLines>4</visibleLines>
+</CustomField>
