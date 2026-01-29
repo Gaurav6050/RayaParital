@@ -1,0 +1,62 @@
+{
+  "type": "object",
+  "properties": {
+    "requestDateAndTime": {
+      "type": "number",
+      "description": "Request date and time (timestamp)",
+      "example": 1730722800000
+    },
+    "providerSpecialties": {
+      "description": "Speciality preference",
+      "example": "Prenatal Care",
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "requestStatus": {
+      "type": "string",
+      "description": "Request status",
+      "example": "pending",
+      "enum": [
+        "pending",
+        "completed",
+        "expired"
+      ]
+    },
+    "ethnicity": {
+      "type": "string",
+      "description": "Ethnicity/race preference",
+      "example": "Hispanic or Latino"
+    },
+    "otherPreferences": {
+      "type": "string",
+      "description": "Any other preferences or special requirements",
+      "example": "Prefer morning appointments, need wheelchair accessibility"
+    },
+    "patientRequestLanguages": {
+      "description": "Languages associated with this patient request",
+      "example": [
+        {
+          "language": "93dd4a67-d823-4f4f-b85a-2830fd631148"
+        },
+        {
+          "language": "5b82e25b-a9ca-4cf7-94e0-54df8e13dbae"
+        }
+      ],
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/PatientRequestLanguageDto"
+      }
+    },
+    "patientId": {
+      "type": "string",
+      "description": "Patient ID for backup doula request (used by provider)",
+      "example": "93dd4a67-d823-4f4f-b85a-2830fd631148"
+    }
+  },
+  "required": [
+    "requestDateAndTime",
+    "providerSpecialties"
+  ]
+}

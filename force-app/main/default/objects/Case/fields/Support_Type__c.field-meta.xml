@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Support_Type__c</fullName>
+    <label>Support Type</label>
+    <required>false</required>
+    <trackFeedHistory>false</trackFeedHistory>
+    <type>Picklist</type>
+    <valueSet>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Birth Support</fullName>
+                <default>false</default>
+                <label>Birth Support</label>
+            </value>
+            <value>
+                <fullName>Postpartum Support</fullName>
+                <default>false</default>
+                <label>Postpartum Support</label>
+            </value>
+            <value>
+                <fullName>Pregnancy Loss</fullName>
+                <default>false</default>
+                <label>Pregnancy Loss</label>
+            </value>
+            <value>
+                <fullName>Abortion Support</fullName>
+                <default>false</default>
+                <label>Abortion Support</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

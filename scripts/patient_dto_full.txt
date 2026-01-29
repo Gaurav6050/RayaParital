@@ -1,0 +1,143 @@
+{
+  "type": "object",
+  "properties": {
+    "firstName": {
+      "type": "string",
+      "description": "First name",
+      "example": "John"
+    },
+    "lastName": {
+      "type": "string",
+      "description": "Last name",
+      "example": "Doe"
+    },
+    "preferredName": {
+      "type": "string",
+      "description": "User preferred name",
+      "example": "Johnny"
+    },
+    "email": {
+      "type": "string",
+      "description": "Email",
+      "example": "john.doe@example.com"
+    },
+    "phoneNumber": {
+      "type": "string",
+      "description": "Phone number",
+      "example": "+1234567890"
+    },
+    "address": {
+      "description": "Patient address (optional for doula-created patients)",
+      "example": "123 Main St",
+      "allOf": [
+        {
+          "$ref": "#/components/schemas/UpdateAddressDto"
+        }
+      ]
+    },
+    "ethnicity": {
+      "type": "string",
+      "description": "Ethnicity",
+      "example": "Hispanic or Latino"
+    },
+    "dateOfBirth": {
+      "type": "string",
+      "description": "Date of birth",
+      "example": "1990-05-15"
+    },
+    "gender": {
+      "type": "string",
+      "description": "Gender",
+      "example": "female",
+      "enum": [
+        "male",
+        "female",
+        "other"
+      ]
+    },
+    "dueDate": {
+      "type": "number",
+      "description": "Patient due date as Unix timestamp",
+      "example": 1714608000
+    },
+    "pregnancyStage": {
+      "type": "string",
+      "description": "Current pregnancy stage",
+      "example": "First Trimester(week 1- 12)"
+    },
+    "profilePic": {
+      "type": "string",
+      "description": "Patient profile image URL or path",
+      "example": "https://example.com/images/patient-profile.jpg"
+    },
+    "insurance": {
+      "description": "Array of patient insurance information",
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/CreatePatientInsuranceDto"
+      }
+    },
+    "tagId": {
+      "type": "string",
+      "description": "Tag ID to associate with the patient"
+    },
+    "patientLanguages": {
+      "description": "Array of language objects that the patient speaks",
+      "example": [
+        {
+          "language": "550e8400-e29b-41d4-a716-446655440001"
+        },
+        {
+          "language": "550e8400-e29b-41d4-a716-446655440002"
+        }
+      ],
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/LanguageDto"
+      }
+    },
+    "patientSpecialties": {
+      "description": "Array of specialty objects that the patient is interested in",
+      "example": [
+        {
+          "specialties": "550e8400-e29b-41d4-a716-446655440001"
+        },
+        {
+          "specialties": "550e8400-e29b-41d4-a716-446655440002"
+        }
+      ],
+      "type": "array",
+      "items": {
+        "$ref": "#/components/schemas/PatientSpecialtyDto"
+      }
+    },
+    "engagementType": {
+      "type": "array",
+      "description": "How the patient prefers to engage with providers",
+      "example": [
+        "inPerson",
+        "virtually"
+      ],
+      "items": {
+        "type": "string",
+        "enum": [
+          "inPerson",
+          "virtually",
+          "byPhone"
+        ]
+      }
+    }
+  },
+  "required": [
+    "firstName",
+    "lastName",
+    "email",
+    "phoneNumber",
+    "ethnicity",
+    "dateOfBirth",
+    "gender",
+    "profilePic",
+    "patientLanguages",
+    "patientSpecialties"
+  ]
+}

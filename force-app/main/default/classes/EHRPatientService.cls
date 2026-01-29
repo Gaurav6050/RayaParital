@@ -3,13 +3,14 @@
  * Handles synchronization of Patient Account data to Raya Health EHR system.
  *
  * Flow:
- * 1. Patient completes intake form → Account created in Salesforce
- * 2. This service authenticates with Raya Health API (JWT)
- * 3. Creates patient in EHR and receives EHR Patient ID
- * 4. Updates Salesforce Account with EHR Patient ID
+ * 1. Patient completes intake form -> Case (Care Episode) created in Salesforce
+ * 2. This service is called with the Case ID
+ * 3. It authenticates with Raya Health API (JWT)
+ * 4. Creates/Updates patient in EHR using Case (Clinical) and Account (Demographic) data
+ * 5. Updates Salesforce Account with EHR Patient ID
  *
  * @author Raya Health
- * @date 2026-01-22
+ * @date 2026-01-28
  */
 public without sharing class EHRPatientService {
   // ==================== CONFIGURATION ====================
@@ -32,22 +33,21 @@ public without sharing class EHRPatientService {
   // ==================== PUBLIC METHODS ====================
 
   /**
-   * Async method to sync a patient to EHR
-   * Called after patient Account is created/updated
+   * Async method to sync a patient to EHR based on the current Intake Case
    *
-   * @param accountId The Person Account ID to sync
+   * @param caseId The Case ID representing the current Care Episode
    */
   @future(callout=true)
-  public static void syncPatientToEHR(Id accountId) {
-    syncPatientToEHRSync(accountId);
+  public static void syncPatientToEHR(Id caseId) {
+    syncPatientToEHRSync(caseId);
   }
 
   /**
    * Synchronous method for testing and Queueable execution
    */
-  public static void syncPatientToEHRSync(Id accountId) {
+  public static void syncPatientToEHRSync(Id caseId) {
     EHR_Integration_Log__c log = new EHR_Integration_Log__c();
-    log.Account_Id__c = accountId;
+    // We will populate Account_Id__c once we query the Case
     log.Integration_Date__c = DateTime.now();
 
     try {
@@ -55,32 +55,39 @@ public without sharing class EHRPatientService {
       String accessToken = authenticate();
 
       if (String.isBlank(accessToken)) {
-        updateAccountSyncStatus(accountId, 'Failed');
+        // Can't update Account sync status yet as we don't have the ID
         log.Status__c = 'Failed';
         log.Error_Message__c = 'Authentication failed - no token received';
         insertLog(log);
         return;
       }
 
-      // 2. Query patient data
-      Account patient = queryPatient(accountId);
+      // 2. Query Case + Patient data
+      Case episode = queryEpisode(caseId);
 
-      if (patient == null) {
+      if (episode == null) {
         log.Status__c = 'Failed';
-        log.Error_Message__c = 'Account not found: ' + accountId;
+        log.Error_Message__c = 'Case not found: ' + caseId;
         insertLog(log);
         return;
       }
 
+      log.Account_Id__c = episode.AccountId;
+
       // 3. Build and send patient payload
-      HttpResponse response = createPatientInEHR(accessToken, patient);
+      HttpResponse response = createPatientInEHR(accessToken, episode);
 
       // 4. Process response
-      processEHRResponse(accountId, response, log);
+      processEHRResponse(episode.AccountId, response, log);
     } catch (Exception e) {
       log.Status__c = 'Error';
       log.Error_Message__c = e.getMessage()?.abbreviate(32000);
-      updateAccountSyncStatus(accountId, 'Failed');
+      System.debug(
+        'EHR Sync Exception: ' +
+          e.getMessage() +
+          ' | ' +
+          e.getStackTraceString()
+      );
     }
 
     insertLog(log);
@@ -88,9 +95,6 @@ public without sharing class EHRPatientService {
 
   // ==================== AUTHENTICATION ====================
 
-  /**
-   * Authenticates with EHR API and returns JWT access token
-   */
   public static String authenticate() {
     HttpRequest req = new HttpRequest();
     req.setEndpoint(API_BASE_URL + AUTH_ENDPOINT);
@@ -107,29 +111,31 @@ public without sharing class EHRPatientService {
     req.setBody(JSON.serialize(authBody));
 
     Http http = new Http();
-    HttpResponse res = http.send(req);
-
-    if (res.getStatusCode() == 200 || res.getStatusCode() == 201) {
-      Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(
-        res.getBody()
+    try {
+      HttpResponse res = http.send(req);
+      if (res.getStatusCode() == 200 || res.getStatusCode() == 201) {
+        Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(
+          res.getBody()
+        );
+        return (String) responseMap.get('access_token');
+      }
+      System.debug(
+        'EHR Auth failed: ' + res.getStatusCode() + ' - ' + res.getBody()
       );
-      return (String) responseMap.get('access_token');
+    } catch (Exception e) {
+      System.debug('EHR Auth Callout Error: ' + e.getMessage());
     }
-
-    System.debug(
-      'EHR Auth failed: ' + res.getStatusCode() + ' - ' + res.getBody()
-    );
     return null;
   }
 
   // ==================== PATIENT CREATION ====================
 
   /**
-   * Creates patient in EHR system
+   * Creates patient in EHR system using Case data
    */
   private static HttpResponse createPatientInEHR(
     String accessToken,
-    Account patient
+    Case episode
   ) {
     HttpRequest req = new HttpRequest();
     req.setEndpoint(API_BASE_URL + PATIENTS_ENDPOINT);
@@ -139,7 +145,7 @@ public without sharing class EHRPatientService {
     req.setHeader('Authorization', 'Bearer ' + accessToken);
     req.setTimeout(TIMEOUT_MS);
 
-    Map<String, Object> payload = buildPatientPayload(patient);
+    Map<String, Object> payload = buildPatientPayload(episode);
     req.setBody(JSON.serialize(payload));
 
     Http http = new Http();
@@ -148,25 +154,20 @@ public without sharing class EHRPatientService {
 
   /**
    * Builds the patient payload for EHR API
-   * Maps Salesforce Account fields to Raya Health API schema
-   */
-  /**
-   * Builds the patient payload for EHR API
-   * Maps Salesforce Account fields to Raya Health API schema
+   * Maps Salesforce Case (Clinical) and Account (Demographic) fields
    */
   @TestVisible
-  private static Map<String, Object> buildPatientPayload(Account patient) {
+  private static Map<String, Object> buildPatientPayload(Case episode) {
     Map<String, Object> payload = new Map<String, Object>();
+    Account patient = episode.Account;
 
-    // Required fields
+    // --- Demographics (From Account) ---
     payload.put('firstName', patient.FirstName);
     payload.put('lastName', patient.LastName);
     payload.put('email', patient.PersonEmail);
     payload.put('phoneNumber', (patient.Phone != null ? patient.Phone : ''));
 
-    // Date of birth (format: YYYY-MM-DD)
     if (patient.PersonBirthdate != null) {
-      // API requires ISO 8601 String (e.g. "2023-01-01"), not a Number
       DateTime dt = DateTime.newInstance(
         patient.PersonBirthdate.year(),
         patient.PersonBirthdate.month(),
@@ -175,7 +176,6 @@ public without sharing class EHRPatientService {
       payload.put('dateOfBirth', dt.format('yyyy-MM-dd'));
     }
 
-    // Address - only ZIP code is captured
     if (String.isNotBlank(patient.PersonMailingPostalCode)) {
       Map<String, Object> address = new Map<String, Object>{
         'zipCode' => patient.PersonMailingPostalCode,
@@ -187,91 +187,109 @@ public without sharing class EHRPatientService {
       payload.put('address', address);
     }
 
-    // Gender mapping - Default to 'female' but try to map if present
-    // Note: API likely expects lowercase 'female', 'male', etc.
-    // Check if 'Gender__c' or similar field exists, otherwise default
-    // For this implementation, we will assume Maternal Care context = female default,
-    // unless mapped otherwise.
+    // Default gender
     payload.put('gender', 'female');
 
-    // Due date (convert to Unix timestamp in milliseconds)
-    if (patient.Baby_Due_Date__c != null) {
-      // Handle Datetime conversion safely
+    // --- Clinical Data (From Case/Episode) ---
+
+    // Due date (priority: Case > Account fallback)
+    Date dueDate = episode.Baby_Due_Date__c;
+    if (dueDate != null) {
       DateTime dueDateDt = DateTime.newInstance(
-        patient.Baby_Due_Date__c.year(),
-        patient.Baby_Due_Date__c.month(),
-        patient.Baby_Due_Date__c.day()
+        dueDate.year(),
+        dueDate.month(),
+        dueDate.day()
       );
       payload.put('dueDate', dueDateDt.getTime());
     }
 
-    // Pregnancy stage (if applicable)
-    if (String.isNotBlank(patient.Support_Type__c)) {
+    // Pregnancy stage (From Case Support Type)
+    if (String.isNotBlank(episode.Support_Type__c)) {
       payload.put(
         'pregnancyStage',
-        mapSupportTypeToPregnancyStage(patient.Support_Type__c)
+        mapSupportTypeToPregnancyStage(episode.Support_Type__c)
       );
+      // Specialties
+      payload.put(
+        'patientSpecialties',
+        mapSupportTypeToSpecialties(episode.Support_Type__c)
+      );
+    } else {
+      payload.put('patientSpecialties', new List<Object>());
     }
 
-    // Profile picture placeholder
+    // Placeholders
     payload.put('profilePic', '');
-
-    // Ethnicity placeholder
     payload.put('ethnicity', '');
-
-    // Languages (empty array for now)
     payload.put('patientLanguages', new List<Object>());
 
-    // Specialties based on support type
-    payload.put(
-      'patientSpecialties',
-      mapSupportTypeToSpecialties(patient.Support_Type__c)
-    );
+    // --- Insurance Data ---
+    List<MemberPlan> plans = [
+      SELECT
+        Id,
+        Name,
+        Payer.Name,
+        MemberNumber,
+        EffectiveFrom,
+        EffectiveTo,
+        Payment_Method__c
+      FROM MemberPlan
+      WHERE MemberId = :episode.AccountId
+    ];
+
+    if (!plans.isEmpty()) {
+      List<Map<String, Object>> insuranceList = new List<Map<String, Object>>();
+      for (MemberPlan plan : plans) {
+        Map<String, Object> ins = new Map<String, Object>();
+        ins.put('customInsurance', plan.Name); // Using Plan Name/Payer Name
+        ins.put('insuranceId', plan.MemberNumber);
+        ins.put('isPrimary', true); // Assuming first/only is primary for now
+
+        if (plan.EffectiveFrom != null) {
+          DateTime startDt = DateTime.newInstance(
+            plan.EffectiveFrom.year(),
+            plan.EffectiveFrom.month(),
+            plan.EffectiveFrom.day()
+          );
+          ins.put('startDate', startDt.getTime());
+        }
+        if (plan.EffectiveTo != null) {
+          DateTime endDt = DateTime.newInstance(
+            plan.EffectiveTo.year(),
+            plan.EffectiveTo.month(),
+            plan.EffectiveTo.day()
+          );
+          ins.put('endDate', endDt.getTime());
+        }
+
+        // Images excluded per user request
+        ins.put('insuranceFront', '');
+        ins.put('insuranceBack', '');
+        ins.put('documentUrl', '');
+
+        insuranceList.add(ins);
+      }
+      payload.put('insurance', insuranceList);
+    } else {
+      payload.put('insurance', new List<Object>());
+    }
 
     return payload;
   }
 
-  /**
-   * Maps Salesforce Support Type to EHR Pregnancy Stage
-   */
   private static String mapSupportTypeToPregnancyStage(String supportType) {
     if (String.isBlank(supportType))
       return null;
-
-    // Temporarily returning null/empty to allow patient creation
-    // until valid values are confirmed with backend team.
-    // The previous value 'First Trimester(week 1- 12)' caused a 404 lookup error.
+    // Keeping basic mapping logic safely null for now until enum values confirmed
     return null;
-
-    /* 
-    // Original mapping - commented out until values are verified
-    String type = supportType.toLowerCase();
-    if (type.contains('birth')) {
-      return 'First Trimester'; 
-    } else if (type.contains('postpartum')) {
-      return 'Postpartum';
-    } else if (type.contains('loss') || type.contains('miscarriage')) {
-      return 'Pregnancy Loss';
-    } else if (type.contains('abortion')) {
-      return 'Abortion Support';
-    }
-    return supportType; 
-    */
   }
 
-  /**
-   * Maps Support Type to specialty objects for EHR
-   */
   private static List<Object> mapSupportTypeToSpecialties(String supportType) {
-    // Returns empty list - actual specialty IDs would need to be mapped from EHR
     return new List<Object>();
   }
 
   // ==================== RESPONSE PROCESSING ====================
 
-  /**
-   * Processes the EHR response and updates Account
-   */
   private static void processEHRResponse(
     Id accountId,
     HttpResponse response,
@@ -281,12 +299,11 @@ public without sharing class EHRPatientService {
     log.Response_Body__c = response.getBody()?.abbreviate(32000);
 
     if (response.getStatusCode() >= 200 && response.getStatusCode() < 300) {
-      // Success - parse response
+      // Success
       Map<String, Object> responseMap = (Map<String, Object>) JSON.deserializeUntyped(
         response.getBody()
       );
 
-      // Extract patient ID (could be in 'id' or nested in 'data')
       String ehrPatientId = null;
       if (responseMap.containsKey('id')) {
         ehrPatientId = String.valueOf(responseMap.get('id'));
@@ -299,18 +316,18 @@ public without sharing class EHRPatientService {
         }
       }
 
-      // Update Account with EHR Patient ID
-      Account updateAcc = new Account(
-        Id = accountId,
-        EHR_Patient_Id__c = ehrPatientId,
-        EHR_Sync_Status__c = 'Synced',
-        EHR_Last_Sync_Date__c = DateTime.now()
-      );
-      update updateAcc;
+      if (String.isNotBlank(ehrPatientId)) {
+        Account updateAcc = new Account(
+          Id = accountId,
+          EHR_Patient_Id__c = ehrPatientId,
+          EHR_Sync_Status__c = 'Synced',
+          EHR_Last_Sync_Date__c = DateTime.now()
+        );
+        update updateAcc;
+        log.EHR_Reference_Id__c = ehrPatientId;
+      }
 
       log.Status__c = 'Success';
-      log.EHR_Reference_Id__c = ehrPatientId;
-
       System.debug(
         'Patient synced to EHR successfully. EHR ID: ' + ehrPatientId
       );
@@ -323,49 +340,41 @@ public without sharing class EHRPatientService {
         ': ' +
         response.getBody()?.abbreviate(1000);
       updateAccountSyncStatus(accountId, 'Failed');
-
-      System.debug(
-        'EHR Patient creation failed: ' +
-          response.getStatusCode() +
-          ' - ' +
-          response.getBody()
-      );
+      System.debug('EHR Patient creation failed: ' + response.getStatusCode());
     }
   }
 
   // ==================== HELPER METHODS ====================
 
   /**
-   * Queries patient Account with all necessary fields
+   * Queries Case with parent Account fields
    */
-  private static Account queryPatient(Id accountId) {
-    List<Account> patients = [
+  private static Case queryEpisode(Id caseId) {
+    List<Case> episodes = [
       SELECT
         Id,
-        FirstName,
-        LastName,
-        PersonEmail,
-        Phone,
-        PersonBirthdate,
-        PersonMailingPostalCode,
-        PersonMailingStreet,
-        PersonMailingCity,
-        PersonMailingState,
+        Status,
+        Origin,
+        Subject,
         Support_Type__c,
         Baby_Due_Date__c,
         Baby_Birth_Date__c,
         Services_Type__c,
-        Contact_Preference__c
-      FROM Account
-      WHERE Id = :accountId
+        Doula_Qualities__c,
+        AccountId,
+        Account.FirstName,
+        Account.LastName,
+        Account.PersonEmail,
+        Account.Phone,
+        Account.PersonBirthdate,
+        Account.PersonMailingPostalCode
+      FROM Case
+      WHERE Id = :caseId
       LIMIT 1
     ];
-    return patients.isEmpty() ? null : patients[0];
+    return episodes.isEmpty() ? null : episodes[0];
   }
 
-  /**
-   * Updates Account sync status
-   */
   private static void updateAccountSyncStatus(Id accountId, String status) {
     try {
       Account acc = new Account(Id = accountId, EHR_Sync_Status__c = status);
@@ -375,9 +384,6 @@ public without sharing class EHRPatientService {
     }
   }
 
-  /**
-   * Safely inserts integration log
-   */
   private static void insertLog(EHR_Integration_Log__c log) {
     try {
       insert log;

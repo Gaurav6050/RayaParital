@@ -199,24 +199,6 @@ import './i18n';
 
     const totalSteps = 11;
 
-    // Check localStorage for returning users (HIPAA-compliant client-side recognition)
-    useEffect(() => {
-      const savedEmail = localStorage.getItem('raya_patient_email');
-      const savedName = localStorage.getItem('raya_patient_name');
-
-      if (savedEmail) {
-        // Auto-fill the email and name fields
-        setFormData(prev => ({ 
-          ...prev, 
-          email: savedEmail, 
-          firstName: savedName || '' 
-        }));
-        
-        // Show welcome back message
-        setWelcomeMessage(`Welcome back, ${savedName || 'valued patient'}! We've loaded your information.`);
-      }
-    }, []); // Run once on mount
-
     // Debug: Log form data changes
     useEffect(() => {
       console.log("Form Data updated:", formData);
@@ -406,12 +388,76 @@ import './i18n';
         const data = await response.json().catch(() => null);
         console.log("Salesforce saveProgress response body", data);
         if (data && data.id) {
-          // Save to localStorage for future visits (HIPAA-compliant client-side memory)
-          if (status === 'Complete') {
-            localStorage.setItem('raya_patient_email', formData.email);
-            localStorage.setItem('raya_patient_name', formData.firstName);
+          // Check for returning user (Duplicate Found)
+          if (data.isExisting === 'true') {
+             setWelcomeMessage("Welcome back! We've found your existing account and loaded your information.");
+             setHasWelcomedUser(true);
+             
+             // Map existing data to form if available
+             if (data.existingData) {
+               const existing = data.existingData;
+               console.log("Mapping existing data to form:", existing);
+               
+               // Debug date conversion
+               console.log('Raw DOB from SF:', existing.dob);
+               console.log('Raw babyDueDate from SF:', existing.babyDueDate);
+               const convertedDob = formatDateFromSF(existing.dob);
+               const convertedBabyDueDate = formatDateFromSF(existing.babyDueDate);
+               console.log('Converted DOB:', convertedDob);
+               console.log('Converted babyDueDate:', convertedBabyDueDate);
+               
+               setFormData(prev => ({
+                 ...prev,
+                 // Basic Info - only update if we don't already have it
+                 firstName: existing.firstName || prev.firstName,
+                 lastName: existing.lastName || prev.lastName,
+                 email: existing.email || prev.email,
+                 phone: existing.phone || prev.phone,
+                 
+                 // Address
+                 address: existing.address || prev.address,
+                 city: existing.city || prev.city,
+                 state: existing.state || prev.state,
+                 zip: existing.zip || prev.zip,
+                 
+                 // Support Type
+                 supportType: mapSupportTypeToForm(existing.supportType) || prev.supportType,
+                 
+                 // Dates - convert from YYYY-MM-DD to MM/DD/YYYY
+                 dob: convertedDob || prev.dob,
+                 babyDueDate: convertedBabyDueDate || prev.babyDueDate,
+                 
+                 // Delivery Location
+                 deliveryLocation: existing.deliveryLocation || prev.deliveryLocation,
+                 deliveryUnknown: existing.deliveryUnknown ?? prev.deliveryUnknown,
+                 deliveryNotes: existing.deliveryNotes || prev.deliveryNotes,
+                 
+                 // Services - already an array from Salesforce
+                 selectedServices: existing.selectedServices || prev.selectedServices,
+                 
+                 // Doula Preferences
+                 doulaPreferences: existing.doulaPreferences || prev.doulaPreferences,
+                 
+                 // Contact Preferences
+                 preferredContactMethod: mapContactMethodToForm(existing.preferredContactMethod) || prev.preferredContactMethod,
+                 smsConsent: existing.smsConsent ?? prev.smsConsent,
+                 
+                 // Age Compliance
+                 ageComplianceStatus: existing.ageComplianceStatus || prev.ageComplianceStatus,
+                 isCaliforniaMinor: existing.isCaliforniaMinor ?? prev.isCaliforniaMinor,
+                 
+                 // Insurance
+                 insuranceProvider: existing.insuranceProvider || prev.insuranceProvider,
+                 memberId: existing.memberId || prev.memberId,
+                 wantInsuranceCheck: existing.wantInsuranceCheck ?? prev.wantInsuranceCheck,
+                 
+                 // Other
+                 otherInsurance: existing.otherInsurance || prev.otherInsurance,
+               }));
+               
+               console.log('Form data updated with existing data');
+             }
           }
-          
           setSalesforceAccountId(data.id);
           console.log(`${status} save success. SF ID:`, data.id);
           if (formData.insuranceFrontBase64 || formData.insuranceBackBase64) {
@@ -449,13 +495,6 @@ import './i18n';
             : "Something went wrong sending your information. Please try again.";
           alert(msg);
           return;
-        }
-
-        // Show different messages based on whether user is new or returning
-        if (result.isExisting === 'true') {
-          alert("Welcome back! We found your existing account and updated your information.");
-        } else {
-          alert("Welcome to Raya Health! Your account has been created.");
         }
 
         setAccountCreated(true);
